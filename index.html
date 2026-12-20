@@ -14,6 +14,10 @@
     <div class="brand">Čeština<span class="flag" aria-hidden="true"></span></div>
     <nav class="tabs" id="tabs">
       <button data-page="learn" class="active" data-i18n="navLearn">Lernen</button>
+      <button data-page="practice" data-i18n="navPractice">Üben</button>
+      <button data-page="sentences" data-i18n="navSentences">Sätze</button>
+      <button data-page="videos" data-i18n="navVideos">Videos</button>
+      <button data-page="grammar" data-i18n="navGrammar">Grammatik</button>
       <button data-page="words" data-i18n="navWords">Wörter</button>
       <button data-page="settings" data-i18n="navSettings">Einstellungen</button>
     </nav>
@@ -67,6 +71,65 @@
         <p data-i18n="doneText">Alle fälligen Karten sind erledigt.</p>
         <button class="primary" id="moreBtn" data-i18n="moreNew">10 weitere neue Wörter</button>
       </div>
+    </section>
+
+    <!-- ÜBEN -->
+    <section id="page-practice" class="page">
+      <div class="panel">
+        <div class="ex-top">
+          <div id="exTypes" class="ex-types"></div>
+          <div class="ex-score" id="exScore"></div>
+        </div>
+        <p class="note" id="exPoolInfo"></p>
+      </div>
+      <div class="card ex-card" id="exBox"></div>
+    </section>
+
+    <!-- SÄTZE -->
+    <section id="page-sentences" class="page">
+      <div class="panel">
+        <div class="sent-head">
+          <h2 data-i18n="sentTitle">Deine Sätze</h2>
+          <div class="btn-row">
+            <button class="primary" id="sentPracticeBtn" data-i18n="sentPractice">Sätze üben</button>
+            <button class="ghost" id="unlockBtn" data-i18n="sentUnlock">Nächsten Satz freischalten</button>
+          </div>
+        </div>
+        <p class="note" id="sentCount"></p>
+        <div id="sentPractice" class="sent-practice"></div>
+      </div>
+      <div class="panel"><div id="sentList"></div></div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section id="page-videos" class="page">
+      <div class="panel">
+        <div class="sent-head">
+          <h2 data-i18n="videoTitle">Leichte tschechische Videos</h2>
+          <select id="videoLevel">
+            <option value="all" data-i18n="levelAll">Alle Niveaus</option>
+            <option value="1" data-i18n="level1">Einstieg</option>
+            <option value="2" data-i18n="level2">Anfänger</option>
+            <option value="3" data-i18n="level3">Etwas weiter</option>
+          </select>
+        </div>
+        <p class="note" data-i18n="videoTip">Tipp: Schau täglich 10–15 Minuten, auch wenn du wenig verstehst. In YouTube kannst du die Geschwindigkeit auf 0,75 stellen.</p>
+      </div>
+      <div class="video-grid" id="videoList"></div>
+      <div class="panel">
+        <h2 data-i18n="videoSearchTitle">Direkt auf YouTube suchen</h2>
+        <div id="videoSearches" class="chip-row"></div>
+      </div>
+    </section>
+
+    <!-- GRAMMATIK -->
+    <section id="page-grammar" class="page">
+      <div class="panel">
+        <h2 data-i18n="grammarTitle">Grammatik-Spickzettel</h2>
+        <p class="note" data-i18n="grammarTip">Kursive tschechische Beispiele kannst du antippen, dann werden sie vorgelesen.</p>
+        <div id="grammarNav" class="chip-row"></div>
+      </div>
+      <div id="grammarBody"></div>
     </section>
 
     <!-- WÖRTER -->
@@ -147,13 +210,24 @@
     </section>
   </main>
 
+  <div class="modal hidden" id="dailyModal">
+    <div class="modal-box">
+      <div id="dailyBody"></div>
+      <button class="primary wide" id="dailyClose" data-i18n="dailyClose">Los geht's</button>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 
   <script src="js/words.js"></script>
+  <script src="js/sentences.js"></script>
+  <script src="js/videos.js"></script>
+  <script src="js/grammar.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/srs.js"></script>
   <script src="js/speech.js"></script>
+  <script src="js/features.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/sync.js"></script>
   <script src="js/app.js"></script>

@@ -1,0 +1,46 @@
+// Kanäle mit leicht verständlichem Tschechisch (Auswahl nach refold.la, vuizur.github.io/learn-czech und expats.cz).
+// level: 1 = absolute Anfänger, 2 = Anfänger, 3 = leicht fortgeschritten
+const VIDEO_CHANNELS = [
+  { name: "slowczech", url: "https://www.youtube.com/@slowczech/videos", level: 1, subs: true,
+    de: "Langsam gesprochenes Tschechisch über Alltagsthemen. Ideal zum Einhören.",
+    en: "Slowly spoken Czech about everyday topics. Ideal for getting used to the sound." },
+  { name: "Czech by Zuzka", url: "https://www.youtube.com/@CzechbyZuzka/videos", level: 1, subs: true,
+    de: "Comprehensible Input: einfache Geschichten mit Bildern und Gesten, komplett auf Tschechisch.",
+    en: "Comprehensible input: simple stories with pictures and gestures, all in Czech." },
+  { name: "Czech with a Praguer", url: "https://www.youtube.com/@CzechwithaPraguer/videos", level: 1, subs: true,
+    de: "Kurze Lektionen und einfache Gespräche mit Untertiteln.",
+    en: "Short lessons and simple conversations with subtitles." },
+  { name: "Czech with Tereza", url: "https://www.youtube.com/@talk.learn.enjoy.czech.tereza/videos", level: 1, subs: true,
+    de: "Freundliche Lektionen für Einsteiger, viel Wortschatz aus dem Alltag.",
+    en: "Friendly lessons for beginners with lots of everyday vocabulary." },
+  { name: "Because Czech Is Cool!", url: "https://www.youtube.com/@BecauseCzechIsCool", level: 2, subs: true,
+    de: "Kurze Erklärvideos zu Fällen und typischen Anfängerfehlern.",
+    en: "Short videos explaining cases and typical beginner mistakes." },
+  { name: "Easy Czech", url: "https://www.youtube.com/@EasyCzechVideos", level: 2, subs: true,
+    de: "Straßeninterviews in Tschechien mit tschechischen und englischen Untertiteln. Echtes Alltagstschechisch.",
+    en: "Street interviews in Czechia with Czech and English subtitles. Real everyday Czech." },
+  { name: "Czech with Michal", url: "https://www.youtube.com/@CestinasMichalem", level: 2, subs: false,
+    de: "Podcast in einfachem Tschechisch über viele Themen.",
+    en: "Podcast in simple Czech on many topics." },
+  { name: "Zdeňkův Český Podcast", url: "https://www.youtube.com/@ZdenkuvCeskyPodcast", level: 2, subs: false,
+    de: "Gut verständlicher Podcast für Lernende, ruhig und deutlich gesprochen.",
+    en: "Learner-friendly podcast, calm and clearly spoken." },
+  { name: "Večerníčky a pohádky", url: "https://www.youtube.com/@vecernickyapohadkyprovsech2738", level: 2, subs: false,
+    de: "Klassische tschechische Kinderserien und Märchen. Einfache Sprache, viel Kontext durch Bilder.",
+    en: "Classic Czech children's shows and fairy tales. Simple language, lots of visual context." },
+  { name: "Ladislav Masopust", url: "https://www.youtube.com/@ladislavmasopust9017/videos", level: 2, subs: false,
+    de: "Nachrichten in einfacherem, langsamerem Tschechisch.",
+    en: "News in simpler, slower Czech." },
+  { name: "Žít Prahu", url: "https://www.youtube.com/@ZitPrahu/videos", level: 3, subs: true,
+    de: "Prag, Verkehr und Architektur. Gut, sobald die Grundlagen sitzen.",
+    en: "Prague, transport and architecture. Good once the basics are in place." },
+];
+
+// Suchen, die direkt auf YouTube öffnen
+const VIDEO_SEARCHES = [
+  { q: "Krtek", de: "Der kleine Maulwurf (fast ohne Sprache, zum Entspannen)", en: "The Little Mole (almost no speech, for relaxing)" },
+  { q: "večerníček pro děti", de: "Gute-Nacht-Geschichten für Kinder", en: "Bedtime stories for children" },
+  { q: "czech comprehensible input beginner", de: "Comprehensible Input für Anfänger", en: "Comprehensible input for beginners" },
+  { q: "easy czech street interview", de: "Easy-Czech-Interviews", en: "Easy Czech interviews" },
+  { q: "pohádky pro děti česky", de: "Märchen auf Tschechisch", en: "Fairy tales in Czech" },
+];

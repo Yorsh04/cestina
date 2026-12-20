@@ -25,7 +25,7 @@ Beides ist kostenlos: **GitHub Pages** stellt die App ins Internet, **Firebase**
 1. https://console.firebase.google.com öffnen und mit deinem Google-Konto anmelden.
 2. **Projekt erstellen**, Name z. B. `cestina`. Google Analytics und Gemini kannst du ausschalten.
 3. In der Projektübersicht auf das Web-Symbol **</>** klicken („App hinzufügen“).
-   - Name: `cestina`, Firebase Hosting **nicht** anhaken → **App registrieren**
+   - Name: `   `, Firebase Hosting **nicht** anhaken → **App registrieren**
    - Es erscheint ein Block `const firebaseConfig = { apiKey: ..., ... }`. **Diesen Block kopieren** (Teil 3).
 4. Links **Build → Authentication → Jetzt starten**.
    - Reiter **Sign-in method** → **Google** → aktivieren, Support-E-Mail auswählen → **Speichern**

@@ -15,6 +15,7 @@ function defaultState() {
     deleted: {},        // gelöschte eigene Wörter: id -> Zeitpunkt (für den Sync)
     settingsU: 0,       // Zeitpunkt der letzten Einstellungs-Änderung (für den Sync)
     resetAt: 0,         // Zeitpunkt des letzten Zurücksetzens (für den Sync)
+    sentences: { unlocked: [], known: {}, lastDay: "" },
   };
 }
 
@@ -28,6 +29,7 @@ function loadState() {
       ...d, ...s,
       settings: { ...d.settings, ...(s.settings || {}) },
       daily: { ...d.daily, ...(s.daily || {}) },
+      sentences: { ...d.sentences, ...(s.sentences || {}) },
     };
   } catch (e) {
     console.error(e);
@@ -83,9 +85,20 @@ function mergeStates(a, b) {
     .sort().slice(-400);
   const newer = (b.settingsU || 0) > (a.settingsU || 0) ? b : a;
   const settings = { ...a.settings, ...newer.settings, voice: a.settings.voice }; // a = dieses Gerät
+  const sa = a.sentences || {}, sb = b.sentences || {};
+  const unlocked = [];
+  for (const id of (sa.unlocked || []).concat(sb.unlocked || [])) if (!unlocked.includes(id)) unlocked.push(id);
+  unlocked.sort((x, y) => parseInt(x.slice(1), 10) - parseInt(y.slice(1), 10));
+  const known = { ...(sa.known || {}) };
+  for (const [id, ts] of Object.entries(sb.known || {})) known[id] = Math.max(known[id] || 0, ts);
+  // "nicht mehr gekonnt" geht beim Sync nicht verloren, wenn es neuer ist: dafür unknownAt
+  const unknownAt = { ...(sa.unknownAt || {}) };
+  for (const [id, ts] of Object.entries(sb.unknownAt || {})) unknownAt[id] = Math.max(unknownAt[id] || 0, ts);
+  for (const [id, ts] of Object.entries(unknownAt)) if (known[id] && known[id] <= ts) delete known[id];
+  const sentences = { unlocked, known, unknownAt, lastDay: (sa.lastDay || "") > (sb.lastDay || "") ? sa.lastDay : (sb.lastDay || "") };
   return {
     ...defaultState(),
-    settings, cards, daily, activeDays, deleted, resetAt,
+    settings, cards, daily, activeDays, deleted, resetAt, sentences,
     custom: Object.values(customMap).sort((x, y) => (x.u || 0) - (y.u || 0)),
     settingsU: Math.max(a.settingsU || 0, b.settingsU || 0),
   };

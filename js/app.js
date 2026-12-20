@@ -32,6 +32,11 @@ function showPage(name) {
   $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
   if (name === "words") renderList(true);
   if (name === "learn") renderLearn();
+  if (name === "practice") renderPractice();
+  if (name === "sentences") renderSentences();
+  if (name === "videos") renderVideos();
+  if (name === "grammar") renderGrammar();
+  window.scrollTo(0, 0);
 }
 
 function setLang(lang) {
@@ -40,9 +45,18 @@ function setLang(lang) {
   $$(".lang-switch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
   applyI18n();
   renderLearn(true);
-  if ($("#page-words").classList.contains("active")) renderList(true);
+  rerenderActive();
   renderVoiceNote();
   setSyncStatus(SYNC.status);
+}
+
+function rerenderActive() {
+  const active = document.querySelector(".page.active").id.replace("page-", "");
+  if (active === "words") renderList(true);
+  if (active === "practice") renderExercise();
+  if (active === "sentences") renderSentences();
+  if (active === "videos") renderVideos();
+  if (active === "grammar") renderGrammar();
 }
 
 /* ---------- Lernen ---------- */
@@ -120,6 +134,7 @@ function renderLearn(keepCard) {
   if (listening || current.front === "native") back.append(el("div", "word cz", w.cz));
   if (listening || current.front === "cz") back.append(el("div", "word native", nativeOf(w)));
 
+  if (revealed) back.append(pronounceWidget(w.cz));
   back.classList.toggle("hidden", !revealed);
   $("#speakBtn").classList.toggle("hidden", !(revealed || current.front === "cz"));
   $("#showBtn").classList.toggle("hidden", revealed);
@@ -345,9 +360,15 @@ function bindOnce() {
   $("#signInBtn").addEventListener("click", signIn);
   $("#signOutBtn").addEventListener("click", signOut);
   $("#syncBadge").addEventListener("click", () => showPage("settings"));
+  $("#dailyClose").addEventListener("click", () => $("#dailyModal").classList.add("hidden"));
+  $("#dailyModal").addEventListener("click", (e) => { if (e.target.id === "dailyModal") $("#dailyModal").classList.add("hidden"); });
+  $("#unlockBtn").addEventListener("click", () => { const n = unlockNextSentence(); saveState(); renderSentences(); if (n) speak(n.cz); });
+  $("#sentPracticeBtn").addEventListener("click", startSentPractice);
+  $("#videoLevel").addEventListener("change", renderVideos);
 
   document.addEventListener("keydown", (e) => {
     if (!$("#page-learn").classList.contains("active")) return;
+    if (!$("#dailyModal").classList.contains("hidden")) return;
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
     if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); reveal(); }
     else if (e.key.toLowerCase() === "p" && current) speak(current.word.cz);
@@ -364,9 +385,10 @@ window.onStateReplaced = function () {
   if (current && !allWords().some((w) => w.id === current.word.id)) current = null;
   if (current && cardState(current.word.id) && cardState(current.word.id).due > Date.now()) current = null;
   renderLearn(!!current);
-  if ($("#page-words").classList.contains("active")) renderList(true);
+  if (!$("#page-practice").classList.contains("active")) rerenderActive();
 };
 
 bindOnce();
 init();
+checkDailySentence();
 initSync();
