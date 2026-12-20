@@ -3,7 +3,7 @@
 // Solange hier null steht, läuft die App ohne Sync, nur mit lokalem Speicher.
 
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyA3YE6x0jLUFIYajcPQEUQKwpBTeeoLM88",
+  apiKey: "AIzaSyA3YE6x0jLUFIYajcPQEUQKwpBTeEolM88",
   authDomain: "cestina-7d8d1.firebaseapp.com",
   projectId: "cestina-7d8d1",
   storageBucket: "cestina-7d8d1.firebasestorage.app",
