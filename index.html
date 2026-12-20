@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Čeština – Tschechisch lernen</title>
+  <meta name="theme-color" content="#11457e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Čeština<span class="flag" aria-hidden="true"></span></div>
+    <nav class="tabs" id="tabs">
+      <button data-page="learn" class="active" data-i18n="navLearn">Lernen</button>
+      <button data-page="words" data-i18n="navWords">Wörter</button>
+      <button data-page="settings" data-i18n="navSettings">Einstellungen</button>
+    </nav>
+    <button class="sync-badge off" id="syncBadge" title="">☁︎</button>
+    <div class="lang-switch" role="group" aria-label="Sprache">
+      <button data-lang="de">DE</button>
+      <button data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LERNEN -->
+    <section id="page-learn" class="page active">
+      <div class="stats" id="stats"></div>
+
+      <div class="mode-row">
+        <label class="toggle">
+          <input type="checkbox" id="listenToggle">
+          <span class="slider"></span>
+          <span data-i18n="listenMode">Hörmodus</span>
+        </label>
+        <select id="directionSelect" aria-label="Richtung">
+          <option value="cz" data-i18n="dirCz">Tschechisch → Deutsch</option>
+          <option value="native" data-i18n="dirNative">Deutsch → Tschechisch</option>
+          <option value="mixed" data-i18n="dirMixed">Gemischt</option>
+        </select>
+      </div>
+
+      <div class="card-area">
+        <div class="card" id="card">
+          <div class="card-meta" id="cardMeta"></div>
+          <div class="card-front" id="cardFront"></div>
+          <div class="card-back hidden" id="cardBack"></div>
+          <button class="speak hidden" id="speakBtn" title="Anhören">🔊</button>
+        </div>
+
+        <div class="controls" id="controls">
+          <button class="primary wide" id="showBtn" data-i18n="show">Aufdecken</button>
+          <div class="rate hidden" id="rateRow">
+            <button class="again" data-rate="again"><b data-i18n="again">Nochmal</b><small id="ivAgain"></small></button>
+            <button class="hard" data-rate="hard"><b data-i18n="hard">Schwer</b><small id="ivHard"></small></button>
+            <button class="good" data-rate="good"><b data-i18n="good">Gut</b><small id="ivGood"></small></button>
+            <button class="easy" data-rate="easy"><b data-i18n="easy">Leicht</b><small id="ivEasy"></small></button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="keysHint">Tastatur: Leertaste = aufdecken, 1–4 = bewerten, P = vorlesen</p>
+      </div>
+
+      <div class="done hidden" id="doneBox">
+        <h2 data-i18n="doneTitle">Geschafft für heute!</h2>
+        <p data-i18n="doneText">Alle fälligen Karten sind erledigt.</p>
+        <button class="primary" id="moreBtn" data-i18n="moreNew">10 weitere neue Wörter</button>
+      </div>
+    </section>
+
+    <!-- WÖRTER -->
+    <section id="page-words" class="page">
+      <div class="panel">
+        <h2 data-i18n="addTitle">Eigenes Wort hinzufügen</h2>
+        <form id="addForm" class="add-form">
+          <input name="cz" required placeholder="Tschechisch" data-i18n-ph="phCz">
+          <input name="native" required placeholder="Deutsch" data-i18n-ph="phNative">
+          <select name="type">
+            <option value="n" data-i18n="tn">Nomen</option>
+            <option value="v" data-i18n="tv">Verb</option>
+            <option value="a" data-i18n="ta">Adjektiv</option>
+            <option value="d" data-i18n="td">Adverb</option>
+            <option value="x" data-i18n="tx">Sonstiges</option>
+          </select>
+          <button class="primary" type="submit" data-i18n="add">Hinzufügen</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="list-tools">
+          <input id="search" type="search" placeholder="Suchen …" data-i18n-ph="phSearch">
+          <select id="filter">
+            <option value="all" data-i18n="fAll">Alle</option>
+            <option value="new" data-i18n="fNew">Neu</option>
+            <option value="learning" data-i18n="fLearning">In Arbeit</option>
+            <option value="known" data-i18n="fKnown">Sicher</option>
+            <option value="custom" data-i18n="fCustom">Eigene</option>
+          </select>
+        </div>
+        <div class="list-count" id="listCount"></div>
+        <table class="word-table">
+          <tbody id="wordList"></tbody>
+        </table>
+        <button class="ghost wide" id="loadMore" data-i18n="loadMore">Mehr anzeigen</button>
+      </div>
+    </section>
+
+    <!-- EINSTELLUNGEN -->
+    <section id="page-settings" class="page">
+      <div class="panel">
+        <h2 data-i18n="setTitle">Lernen</h2>
+        <label class="row">
+          <span data-i18n="newPerDay">Neue Wörter pro Tag</span>
+          <input type="number" id="newPerDay" min="0" max="100">
+        </label>
+        <label class="row">
+          <span data-i18n="autoSpeak">Wort automatisch vorlesen</span>
+          <input type="checkbox" id="autoSpeak">
+        </label>
+        <label class="row">
+          <span data-i18n="voice">Stimme</span>
+          <select id="voiceSelect"></select>
+        </label>
+        <p class="note" id="voiceNote"></p>
+        <button class="ghost" id="testVoice" data-i18n="testVoice">Stimme testen</button>
+      </div>
+
+      <div class="panel">
+        <h2 data-i18n="syncTitle">Sync zwischen Geräten</h2>
+        <p class="note" id="syncStatus"></p>
+        <div class="btn-row">
+          <button class="primary hidden" id="signInBtn" data-i18n="signIn">Mit Google anmelden</button>
+          <button class="ghost hidden" id="signOutBtn" data-i18n="signOut">Abmelden</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 data-i18n="backupTitle">Sicherung</h2>
+        <p class="note" data-i18n="backupText">Dein Fortschritt wird nur in diesem Browser gespeichert. Lade ab und zu eine Sicherung herunter.</p>
+        <div class="btn-row">
+          <button class="ghost" id="exportBtn" data-i18n="export">Sicherung herunterladen</button>
+          <label class="ghost file-btn"><span data-i18n="import">Sicherung laden</span><input type="file" id="importFile" accept=".json" hidden></label>
+          <button class="danger" id="resetBtn" data-i18n="reset">Fortschritt zurücksetzen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/words.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/srs.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
