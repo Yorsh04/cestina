@@ -66,3 +66,7 @@ Siehe `SYNC-ANLEITUNG.md`. Ohne Sync bleibt der Fortschritt im jeweiligen Browse
 
 ## Für dich
 - Fünfter Bereich unten: Geschenke (Wort/Satz, optional mit Sprachaufnahme) an den Partner. Einrichtung: `FUER-DICH-ANLEITUNG.md`. Code: `js/gift.js`.
+
+## Deutsche Stimme „Thorsten“
+- Im Deutschkurs spricht eine eingebaute Stimme (Piper „Thorsten“, CC0): `audio/de-woerter.bin`, `audio/de-saetze.bin`, Index in `js/audio-de.js`. Einmalig ca. 6 MB, danach offline.
+- Texte ohne Aufnahme (eigene Wörter, Geschenke) spricht die Gerätestimme. Umstellen: ⚙ → Stimme.

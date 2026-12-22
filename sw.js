@@ -1,6 +1,6 @@
 // Service Worker: Offline-Modus und Satz des Tages als Benachrichtigung (Android und iPhone).
 // Online wird immer die neueste Version geladen und gespeichert, offline die gespeicherte benutzt.
-const CACHE = "cestina-offline-v2";
+const CACHE = "cestina-offline-v3";
 const CORE = [
   "./",
   "index.html",
@@ -21,6 +21,7 @@ const CORE = [
   "js/i18n.js",
   "js/storage.js",
   "js/srs.js",
+  "js/audio-de.js",
   "js/speech.js",
   "js/features.js",
   "js/read.js",
@@ -31,6 +32,7 @@ const CORE = [
   "js/gift.js",
   "js/app.js",
 ];
+const AUDIO = "cestina-audio-v1"; // eingebaute deutsche Stimme, wird nur einmal geladen
 const CDN = ["https://www.gstatic.com/firebasejs/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
 
 self.addEventListener("install", (e) => {
@@ -46,7 +48,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin === self.location.origin) e.respondWith(networkFirst(req));
+  if (url.origin === self.location.origin && url.pathname.includes("/audio/")) e.respondWith(cacheFirst(req, AUDIO));
+  else if (url.origin === self.location.origin) e.respondWith(networkFirst(req));
   else if (CDN.some((c) => req.url.startsWith(c))) e.respondWith(cacheFirst(req));
   // Alles andere (Anmeldung, Datenbank) geht normal ins Netz
 });
@@ -65,8 +68,8 @@ async function networkFirst(req) {
   }
 }
 
-async function cacheFirst(req) {
-  const cache = await caches.open(CACHE);
+async function cacheFirst(req, name = CACHE) {
+  const cache = await caches.open(name);
   const hit = await cache.match(req);
   if (hit) return hit;
   const res = await fetch(req);

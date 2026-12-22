@@ -339,15 +339,15 @@ function deleteCustom(id) {
 function renderVoiceNote() {
   const sel = $("#voiceSelect");
   sel.replaceChildren();
-  czVoices.forEach((v) => {
-    const o = el("option", null, v.name);
-    o.value = v.name;
-    sel.append(o);
-  });
+  const add = (value, label) => { const o = el("option", null, label); o.value = value; sel.append(o); };
+  const builtIn = courseId() === "de" && typeof AUDIO_DE !== "undefined";
+  if (builtIn) add(THORSTEN, "Thorsten");
+  czVoices.forEach((v) => add(v.name, v.name));
   const v = pickVoice();
-  if (v) sel.value = v.name;
-  sel.disabled = !czVoices.length;
-  $("#voiceNote").textContent = v ? t("voiceOk", v.name) : t("noVoice");
+  const th = thorstenOn();
+  if (th) sel.value = THORSTEN; else if (v) sel.value = v.name;
+  sel.disabled = !builtIn && !czVoices.length;
+  $("#voiceNote").textContent = th ? t("voiceThorsten") : v ? t("voiceOk", v.name) : t("noVoice");
 }
 window.onVoicesChanged = renderVoiceNote;
 
@@ -430,6 +430,7 @@ function setCourse(id) {
   if (!course().natives.includes(STATE.settings.lang)) STATE.settings.lang = course().natives[0];
   saveState();
   loadVoices();
+  loadAudioDe();
   ex = null; sentPractice = null; current = null;
   init();
   rerenderActive();
@@ -487,7 +488,12 @@ function bindOnce() {
   $("#loadMore").addEventListener("click", () => renderList(false));
 
   $("#autoSpeak").addEventListener("change", (e) => { STATE.settings.autoSpeak = e.target.checked; saveState(); });
-  $("#voiceSelect").addEventListener("change", (e) => { STATE.settings.voice = e.target.value; saveState(); renderVoiceNote(); });
+  $("#voiceSelect").addEventListener("change", (e) => {
+    if (courseId() === "de") localStorage.setItem(VOICE_DE_KEY, e.target.value);
+    else { STATE.settings.voice = e.target.value; saveState(); }
+    renderVoiceNote();
+    loadAudioDe();
+  });
   $("#testVoice").addEventListener("click", () => speak(course().testPhrase));
   $("#exportBtn").addEventListener("click", exportBackup);
   $("#importFile").addEventListener("change", (e) => e.target.files[0] && importBackup(e.target.files[0]));
@@ -545,3 +551,6 @@ initSync();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Service Worker", e)));
 }
+
+// Eingebaute deutsche Stimme vorab laden
+window.addEventListener("load", () => loadAudioDe());

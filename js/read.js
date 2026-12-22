@@ -71,7 +71,7 @@ function renderStory(box, st) {
   const ti = el("div");
   ti.append(el("h2", null, st.title[0]), el("div", "muted", lineTr(st.title)));
   const play = el("button", "primary", "🔊 " + t("readPlay"));
-  play.addEventListener("click", () => speak(st.lines.map(lineText).join(" ")));
+  play.addEventListener("click", () => speak(st.lines.map(lineText)));
   head.append(ti, play);
   const { all, learned } = storyWords(st);
   box.append(back, head, el("p", "muted story-hint", t("readHint") + " · " + t("readKnown", learned.length, all.length)));
