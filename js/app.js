@@ -346,8 +346,17 @@ function syncControls() {
   $("#directionSelect").disabled = STATE.settings.listening;
   $("#autoSpeak").checked = STATE.settings.autoSpeak;
   $("#courseSelect").value = courseId();
+  $("#themeSelect").value = STATE.settings.theme || "olive";
+  applyTheme();
   $("#displayName").value = STATE.settings.displayName || "";
   renderLangSwitch();
+}
+
+function applyTheme() {
+  const th = STATE.settings.theme || "olive";
+  document.documentElement.dataset.theme = th;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = th === "dark" ? "#1b1f29" : th === "classic" ? "#11457e" : "#F8F3EA";
 }
 
 // Sprachschalter: im Tschechisch-Kurs DE/EN, im Deutsch-Kurs CS/EN
@@ -408,6 +417,7 @@ function bindOnce() {
 
   $("#addForm").addEventListener("submit", addCustom);
   $("#courseSelect").addEventListener("change", (e) => setCourse(e.target.value));
+  $("#themeSelect").addEventListener("change", (e) => { STATE.settings.theme = e.target.value; saveState(); applyTheme(); });
   $("#displayName").addEventListener("change", (e) => { STATE.settings.displayName = e.target.value.trim().slice(0, 30); saveState(); });
   $("#search").addEventListener("input", () => renderList(true));
   $("#filter").addEventListener("change", () => renderList(true));

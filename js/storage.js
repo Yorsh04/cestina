@@ -7,7 +7,7 @@ function todayStr(d = new Date()) {
 
 function defaultState() {
   return {
-    settings: { lang: "de", course: "cz", newPerDay: 10, direction: "cz", listening: false, autoSpeak: true, voice: "", displayName: "" },
+    settings: { lang: "de", course: "cz", newPerDay: 10, direction: "cz", listening: false, autoSpeak: true, voice: "", displayName: "", theme: "olive" },
     cards: {},          // id -> { reps, interval, ease, due, lapses, seen }
     custom: [],         // eigene Wörter
     daily: { date: todayStr(), newDone: 0, extraNew: 0, reviews: 0 },
@@ -46,7 +46,7 @@ function loadState() {
 let lastSettingsJson = null;
 
 function syncedSettings(settings) {
-  const { voice, ...rest } = settings; // Stimme ist pro Gerät verschieden
+  const { voice, theme, ...rest } = settings; // Stimme und Design sind pro Gerät verschieden
   return JSON.stringify(rest);
 }
 
@@ -92,7 +92,7 @@ function mergeStates(a, b) {
     .filter((d) => resetAt === 0 || new Date(d + "T23:59:59").getTime() >= resetAt)
     .sort().slice(-400);
   const newer = (b.settingsU || 0) > (a.settingsU || 0) ? b : a;
-  const settings = { ...a.settings, ...newer.settings, voice: a.settings.voice }; // a = dieses Gerät
+  const settings = { ...a.settings, ...newer.settings, voice: a.settings.voice, theme: a.settings.theme }; // a = dieses Gerät
   const sentences = mergeSentences(a.sentences, b.sentences);
   const sentencesDe = mergeSentences(a.sentencesDe, b.sentencesDe);
   const time = { ...(a.time || {}) };

@@ -13,12 +13,12 @@
   --radius: 14px;
   --shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 24px rgba(0,0,0,.06);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Dunkles Design (Einstellung „Dunkel“) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
     --bg: #12151c; --surface: #1b1f29; --ink: #e8eaf0; --muted: #9aa1ae; --line: #2b3140;
     --accent: #5b8fd6; --easy: #5b8fd6; --good: #3fb871; --hard: #e09a2d; --again: #ef5257;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.25);
-  }
 }
 
 * { box-sizing: border-box; }
@@ -296,9 +296,8 @@ button.danger { background: none; color: var(--again); border: 1px solid var(--a
   --series-1: #257de0; --series-2: #ec4647; --series-3: #00b894; --series-other: #8a8f99;
   --grid: #ecebe6;
 }
-@media (prefers-color-scheme: dark) {
-  .viz-root { --series-1: #338ced; --series-2: #eb6263; --series-3: #00a888; --series-other: #7d8492; --grid: #2b3140; }
-}
+[data-theme="dark"] .viz-root { --series-1: #338ced; --series-2: #eb6263; --series-3: #00a888; --series-other: #7d8492; --grid: #2b3140; }
+
 .hbar { display: flex; flex-direction: column; gap: 6px; }
 .hbar-row { display: grid; grid-template-columns: minmax(90px, 34%) 1fr; align-items: center; gap: 12px; padding: 4px 0; cursor: default; }
 .hbar-label { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
@@ -356,3 +355,44 @@ button.danger { background: none; color: var(--again); border: 1px solid var(--a
 .hbar-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .hbar-legend .sw { width: 14px; height: 10px; border-radius: 2px; background: var(--muted); display: inline-block; }
 .hbar-legend .sw-rest { opacity: .4; }
+
+/* ---------- Helles Design „Olive & Karamell“ (Standard) ---------- */
+:root[data-theme="olive"] {
+  --bg: #F8F3EA; --surface: #FFFFFF; --ink: #33302A; --muted: #6B6457; --line: #ECE3D3;
+  --accent: #5F7232; --accent-2: #B07A45;
+  --again: #A6452F; --hard: #93621A; --good: #4C7A3E; --easy: #5F7232;
+  --accent-soft: #EAEFDB; --accent-2-soft: #F5E7D5; --again-soft: #F7E0D8; --hard-soft: #F7EAD2; --good-soft: #E3EEDC;
+  --radius: 18px;
+  --shadow: 0 2px 10px rgba(60,50,30,.06);
+}
+[data-theme="olive"] body { font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+[data-theme="olive"] .viz-root { --series-1: #5d7f25; --series-2: #3f6fc0; --series-3: #c8782c; --grid: #ECE3D3; }
+[data-theme="olive"] .tabs button { border-radius: 999px; }
+[data-theme="olive"] .tabs button.active { background: var(--accent); color: #fff; }
+[data-theme="olive"] .lang-switch { border: 0; background: var(--bg); border-radius: 999px; }
+[data-theme="olive"] .lang-switch button { border-radius: 999px; }
+[data-theme="olive"] .settings-btn { border: 0; background: var(--bg); border-radius: 999px; width: 40px; height: 40px; }
+[data-theme="olive"] .streak-chip { background: var(--accent-2-soft); border-radius: 999px; }
+[data-theme="olive"] .stat { box-shadow: none; border-radius: 18px; }
+[data-theme="olive"] .stat:nth-child(1) { background: var(--accent-soft); }
+[data-theme="olive"] .stat:nth-child(2) { background: var(--accent-2-soft); }
+[data-theme="olive"] .stat:nth-child(3) { background: var(--good-soft); }
+[data-theme="olive"] .card { border-radius: 26px; border-top: 6px solid var(--accent-2); box-shadow: 0 4px 18px rgba(60,50,30,.08); }
+[data-theme="olive"] .badge { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+[data-theme="olive"] .badge.new { background: var(--accent-2-soft); color: var(--again); }
+[data-theme="olive"] .card-back { border-top: 2px dashed var(--line); }
+[data-theme="olive"] .rate button { border-radius: 16px; font-weight: 800; }
+[data-theme="olive"] .rate .again { background: var(--again-soft); color: var(--again); }
+[data-theme="olive"] .rate .hard { background: var(--hard-soft); color: var(--hard); }
+[data-theme="olive"] .rate .good { background: var(--good-soft); color: var(--good); }
+[data-theme="olive"] .rate .easy { background: var(--accent-soft); color: var(--accent); }
+[data-theme="olive"] button.primary { border-radius: 999px; }
+[data-theme="olive"] .goal-chip { border: 0; background: var(--bg); font-weight: 700; }
+[data-theme="olive"] .goal-chip.active { background: var(--accent); }
+[data-theme="olive"] .goal-step .icon { border: 0; background: var(--bg); }
+[data-theme="olive"] .goal-num { color: var(--accent); }
+[data-theme="olive"] .goal-track { background: var(--bg); }
+[data-theme="olive"] .panel { box-shadow: 0 2px 10px rgba(60,50,30,.06); border-radius: 22px; }
+[data-theme="olive"] .progress { background: var(--line); }
+[data-theme="olive"] .progress-fill { background: var(--good); }
+[data-theme="olive"] .pron-btn { border-radius: 999px; }
