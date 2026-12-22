@@ -96,7 +96,7 @@ async function main() {
         data: { title, body, url: APP_URL },
         webpush: {
           headers: { Urgency: "high", TTL: String(6 * 3600) },
-          notification: { title, body, icon: APP_URL + "icon-192.png", tag: "daily-sentence" },
+          notification: { title, body, icon: APP_URL + (c === "de" ? "icon-de-192.png" : "icon-192.png"), tag: "daily-sentence" },
           fcmOptions: { link: APP_URL },
         },
       });

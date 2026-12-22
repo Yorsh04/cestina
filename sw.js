@@ -1,14 +1,17 @@
 // Service Worker: Offline-Modus und Satz des Tages als Benachrichtigung (Android und iPhone).
 // Online wird immer die neueste Version geladen und gespeichert, offline die gespeicherte benutzt.
-const CACHE = "cestina-offline-v5";
+const CACHE = "cestina-offline-v6";
 const CORE = [
   "./",
   "index.html",
   "css/style.css",
   "manifest.json",
+  "manifest-de.json",
   "icon.svg",
   "icon-192.png",
   "icon-512.png",
+  "icon-de-192.png",
+  "icon-de-512.png",
   "js/words.js",
   "js/words-de.js",
   "js/sentences.js",
@@ -87,7 +90,7 @@ self.addEventListener("push", (event) => {
   const body = n.body || d.body || "";
   const url = d.url || (p.fcmOptions && p.fcmOptions.link) || "./";
   event.waitUntil(self.registration.showNotification(title, {
-    body, icon: "icon-192.png", badge: "icon-192.png", tag: "daily-sentence", data: { url },
+    body, icon: n.icon || "icon-192.png", badge: n.icon || "icon-192.png", tag: "daily-sentence", data: { url },
   }));
 });
 

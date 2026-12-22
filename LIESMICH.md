@@ -26,6 +26,7 @@ Am besten in **Microsoft Edge** öffnen: Dort sind tschechische Stimmen für die
 - In **Einstellungen → Kurs** wählst du zwischen „Tschechisch lernen“ (Oberfläche Deutsch/Englisch)
   und „Učit se německy“ (Deutsch lernen, Oberfläche Tschechisch/Englisch).
 - Der Link mit `?kurs=de` am Ende öffnet direkt den Deutsch-Kurs, z. B. `https://DEIN-NAME.github.io/REPO/?kurs=de`.
+- Name und Icon auf dem Startbildschirm richten sich nach dem Kurs (`manifest.json` / `manifest-de.json`). iPhone/iPad übernehmen beides nur beim Hinzufügen: nach einem Kurswechsel App löschen und neu hinzufügen.
 - Deutsch-Kurs: 1000 häufigste deutsche Wörter (Quelle: onewholearns.com, Tschechisch ergänzt), dieselben Alltagssätze,
   Grammatik-Spickzettel auf Tschechisch/Englisch und leichte deutsche Videos.
 

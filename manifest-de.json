@@ -1,0 +1,22 @@
+{
+  "id": "/cestina/index.html",
+  "name": "Deutsch – učíme se německy",
+  "short_name": "Deutsch",
+  "start_url": "./index.html?kurs=de",
+  "display": "standalone",
+  "background_color": "#191B18",
+  "theme_color": "#191B18",
+  "icons": [
+    {
+      "src": "icon-de-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-de-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "lang": "cs"
+}

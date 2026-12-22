@@ -425,6 +425,13 @@ function renderLangSwitch() {
   });
   $(".brand-name").textContent = course().brand;
   $(".flag").className = "flag flag-" + courseId();
+  setAppIdentity(courseId());
+  // Adresse passend halten, damit „Zum Home-Bildschirm“ und geteilte Links den richtigen Kurs öffnen
+  if (!IS_APP && location.protocol.startsWith("http")) {
+    const u = new URL(location.href);
+    if (courseId() === "de") u.searchParams.set("kurs", "de"); else u.searchParams.delete("kurs");
+    if (u.href !== location.href) history.replaceState(null, "", u);
+  }
   document.title = courseId() === "de" ? "Deutsch – učíme se německy" : "Čeština – Tschechisch lernen";
 }
 
@@ -542,8 +549,8 @@ window.onStateReplaced = function () {
 bindOnce();
 // Link mit ?kurs=de öffnet direkt den Deutsch-Kurs (z. B. für die Partnerin), ?kurs=cz den Tschechisch-Kurs
 {
-  const k = new URLSearchParams(location.search).get("kurs");
-  if (k && COURSES[k] && k !== courseId()) {
+  const k = LINK_KURS;
+  if (k && k !== courseId()) {
     STATE.settings.course = k;
     STATE.settings.lang = COURSES[k].natives[0];
     saveState();
