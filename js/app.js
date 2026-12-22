@@ -290,7 +290,7 @@ function renderList(reset) {
       el("td", "rank", w.custom ? "★" : String(w.rank)),
       czTd,
       el("td", null, nativeOf(w)),
-      el("td", null, t("typeNames")[w.type] || ""),
+      el("td", "wtype", t("typeNames")[w.type] || ""),
     );
     const stTd = el("td");
     stTd.append(el("span", "status " + st, t(st === "new" ? "isNew" : st === "known" ? "isKnown" : "isLearning")));

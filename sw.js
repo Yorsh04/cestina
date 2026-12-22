@@ -1,6 +1,6 @@
 // Service Worker: Offline-Modus und Satz des Tages als Benachrichtigung (Android und iPhone).
 // Online wird immer die neueste Version geladen und gespeichert, offline die gespeicherte benutzt.
-const CACHE = "cestina-offline-v4";
+const CACHE = "cestina-offline-v5";
 const CORE = [
   "./",
   "index.html",

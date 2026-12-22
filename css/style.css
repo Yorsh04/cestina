@@ -527,3 +527,24 @@ button.danger { background: none; color: var(--again); border: 1px solid var(--a
 .voice-live { color: var(--again); animation: pulse 1s infinite; }
 .voice-chip { font-size: 11px; font-weight: 700; color: var(--good); }
 .voice-wait { color: var(--muted); font-size: 13px; }
+
+/* Wortliste am Handy: Wortart weglassen, lange Wörter umbrechen */
+@media (max-width: 640px) {
+  .word-table td.wtype { display: none; }
+  .word-table td { padding: 7px 4px; overflow-wrap: anywhere; }
+  .word-table td.rank { width: 30px; }
+  .word-table .status { white-space: nowrap; }
+  .word-table td:has(> .status), .word-table td.actions { width: 1%; white-space: nowrap; overflow-wrap: normal; }
+}
+.list-tools > *, .row > select, .row > input { min-width: 0; }
+.row > select, .panel > select { max-width: 100%; }
+.row > input:not([type=checkbox]) { flex: 0 1 200px; width: 100%; }
+@media (max-width: 640px) {
+  /* Liste der anderen Person: Übersetzung unter das Wort, damit die Knöpfe Platz haben */
+  #otherList tr { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  #otherList td { border: 0; padding: 1px 4px; width: auto; }
+  #otherList td.rank, #otherList td.actions { grid-row: 1 / 3; }
+  #otherList td.cz { grid-column: 2; }
+  #otherList td:nth-child(3) { grid-column: 2; grid-row: 2; font-size: 13px; color: var(--muted); }
+  #otherList td.actions { grid-column: 3; }
+}
