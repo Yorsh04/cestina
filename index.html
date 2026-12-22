@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#11457e">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -20,10 +20,11 @@
       <button data-page="grammar" data-i18n="navGrammar">Grammatik</button>
       <button data-page="progress" data-i18n="navProgress">Fortschritt</button>
       <button data-page="words" data-i18n="navWords">Wörter</button>
-      <button data-page="settings" data-i18n="navSettings">Einstellungen</button>
     </nav>
-    <button class="sync-badge off" id="syncBadge" title="">☁︎</button>
+    <span class="streak-chip" id="streakChip">🔥 0</span>
+    <button class="sync-badge off hidden" id="syncBadge" title="">☁︎</button>
     <div class="lang-switch" role="group" aria-label="Sprache / Jazyk"></div>
+    <button class="settings-btn" id="settingsBtn" data-i18n-title="navSettings" aria-label="Einstellungen">⚙︎</button>
   </header>
 
   <main>
@@ -199,10 +200,6 @@
       <div class="panel">
         <h2 data-i18n="setTitle">Lernen</h2>
         <label class="row">
-          <span data-i18n="newPerDay">Neue Wörter pro Tag</span>
-          <input type="number" id="newPerDay" min="0" max="100">
-        </label>
-        <label class="row">
           <span data-i18n="autoSpeak">Wort automatisch vorlesen</span>
           <input type="checkbox" id="autoSpeak">
         </label>
@@ -245,22 +242,22 @@
   <div class="toast hidden" id="toast"></div>
   <div class="viz-tip hidden" id="vizTip" role="tooltip"></div>
 
-  <script src="js/words.js?v=5"></script>
-  <script src="js/words-de.js?v=5"></script>
-  <script src="js/sentences.js?v=5"></script>
-  <script src="js/videos.js?v=5"></script>
-  <script src="js/videos-de.js?v=5"></script>
-  <script src="js/grammar.js?v=5"></script>
-  <script src="js/grammar-de.js?v=5"></script>
-  <script src="js/course.js?v=5"></script>
-  <script src="js/i18n.js?v=5"></script>
-  <script src="js/storage.js?v=5"></script>
-  <script src="js/srs.js?v=5"></script>
-  <script src="js/speech.js?v=5"></script>
-  <script src="js/features.js?v=5"></script>
-  <script src="js/progress.js?v=5"></script>
-  <script src="js/firebase-config.js?v=5"></script>
-  <script src="js/sync.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/words.js?v=7"></script>
+  <script src="js/words-de.js?v=7"></script>
+  <script src="js/sentences.js?v=7"></script>
+  <script src="js/videos.js?v=7"></script>
+  <script src="js/videos-de.js?v=7"></script>
+  <script src="js/grammar.js?v=7"></script>
+  <script src="js/grammar-de.js?v=7"></script>
+  <script src="js/course.js?v=7"></script>
+  <script src="js/i18n.js?v=7"></script>
+  <script src="js/storage.js?v=7"></script>
+  <script src="js/srs.js?v=7"></script>
+  <script src="js/speech.js?v=7"></script>
+  <script src="js/features.js?v=7"></script>
+  <script src="js/progress.js?v=7"></script>
+  <script src="js/firebase-config.js?v=7"></script>
+  <script src="js/sync.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

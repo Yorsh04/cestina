@@ -336,3 +336,23 @@ button.danger { background: none; color: var(--again); border: 1px solid var(--a
 .cmp-tile small, .cmp-struggle small { color: var(--muted); font-size: 12px; }
 .cmp-word b { font-size: 17px; }
 .cmp-word span { color: var(--muted); }
+
+/* Einstellungen als Symbol neben dem Sprachschalter */
+.settings-btn {
+  border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 10px;
+  width: 38px; height: 34px; font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.settings-btn:hover, .settings-btn.active { color: var(--ink); background: var(--bg); }
+
+/* Streak in der Kopfzeile */
+.streak-chip { font-weight: 700; font-size: 15px; padding: 4px 10px; border-radius: 10px; background: var(--bg); white-space: nowrap; }
+
+/* Balken mit zweitem Wert: sicher (kräftig) + in Arbeit (hell), getrennt durch 2px Lücke */
+.hbar-bar.split { display: flex; gap: 2px; }
+.hbar-bar .seg { height: 100%; min-width: 0; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; padding-left: 6px; overflow: hidden; white-space: nowrap; }
+.hbar-bar .seg-rest { opacity: .4; border-radius: 0 4px 4px 0; }
+.hbar-bar .seg-in:last-child { border-radius: 0 4px 4px 0; }
+.hbar-legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.hbar-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.hbar-legend .sw { width: 14px; height: 10px; border-radius: 2px; background: var(--muted); display: inline-block; }
+.hbar-legend .sw-rest { opacity: .4; }

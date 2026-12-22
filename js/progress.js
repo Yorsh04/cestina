@@ -30,6 +30,20 @@ function barChart(rows, opts = {}) {
     const bar = el("div", "hbar-bar");
     bar.style.width = `calc((100% - 64px) * ${(r.value / max).toFixed(4)})`;
     bar.style.background = r.color || "var(--series-1)";
+    if (r.inner != null && r.value > 0) {
+      bar.classList.add("split");
+      bar.style.background = "none";
+      const a = el("div", "seg seg-in");
+      const b = el("div", "seg seg-rest");
+      a.style.background = b.style.background = r.color || "var(--series-1)";
+      a.style.flexGrow = r.inner;
+      b.style.flexGrow = Math.max(0, r.value - r.inner);
+
+      // Zahl im Abschnitt nur, wenn sie hineinpasst
+      if (r.inner > 0 && r.inner / max > 0.12) a.textContent = String(r.inner);
+      if (r.inner > 0) bar.append(a);
+      if (r.value - r.inner > 0) bar.append(b);
+    }
     if (r.value === 0) bar.classList.add("zero");
     const val = el("span", "hbar-val", r.display != null ? r.display : String(r.value));
     track.append(bar, val);
@@ -67,8 +81,7 @@ function renderBoxes() {
     label: names[i], sub: ranges[i], value: n, display: String(n),
     tip: [names[i] + " · " + ranges[i], t("words", n)],
   }));
-  box.append(barChart(rows, { caption: t("boxNote", fresh) }));
-  box.append(tableView([t("boxBox"), t("boxInterval"), t("boxWords")], counts.map((n, i) => [names[i], ranges[i], n])));
+  box.append(barChart(rows));
 }
 
 /* ---------- Eigene Kennzahlen (auch für den Vergleich) ---------- */
@@ -168,8 +181,13 @@ function renderCompare() {
   // Balken: gelernte Wörter
   const sec1 = el("div", "cmp-section");
   sec1.append(el("h3", null, t("cmpWords")));
+  const legend = el("div", "hbar-legend");
+  const l1 = el("span"); l1.append(el("i", "sw sw-in"), document.createTextNode(t("statKnown")));
+  const l2 = el("span"); l2.append(el("i", "sw sw-rest"), document.createTextNode(t("isLearning")));
+  legend.append(l1, l2);
+  sec1.append(legend);
   sec1.append(barChart(ranked.map((p) => ({
-    label: p.label, sub: t("cmpLearns")[p.course] || "", value: p.seen || 0, color: p.color,
+    label: p.label, sub: t("cmpLearns")[p.course] || "", value: p.seen || 0, inner: p.known || 0, color: p.color,
     tip: [p.label, t("words", p.seen || 0) + " · " + t("cmpKnown", p.known || 0)],
   }))));
   box.append(sec1);

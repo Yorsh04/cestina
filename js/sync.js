@@ -7,7 +7,7 @@ function setSyncStatus(status) {
   SYNC.status = status;
   const badge = document.getElementById("syncBadge");
   if (badge) {
-    badge.className = "sync-badge " + status;
+    badge.className = "sync-badge " + status + (status === "error" || status === "offline" ? "" : " hidden");
     badge.title = t("sync_" + status);
     badge.textContent = { off: "☁︎", signedout: "☁︎", syncing: "⟳", ok: "☁︎ ✓", offline: "☁︎ !", error: "☁︎ !" }[status] || "☁︎";
   }

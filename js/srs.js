@@ -65,6 +65,7 @@ function dailyGoal() {
 function setDailyGoal(n) {
   STATE.daily.goal = Math.max(0, Math.min(200, Math.round(n)));
   STATE.daily.goalU = Date.now();
+  STATE.settings.newPerDay = STATE.daily.goal; // gilt auch als Vorschlag für die nächsten Tage
   saveState();
 }
 

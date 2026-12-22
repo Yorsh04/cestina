@@ -30,6 +30,7 @@ function toast(msg) {
 function showPage(name) {
   $$(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
   $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
+  $("#settingsBtn").classList.toggle("active", name === "settings");
   if (name === "words") renderList(true);
   if (name === "learn") renderLearn();
   if (name === "practice") renderPractice();
@@ -67,21 +68,22 @@ function renderStats() {
   const box = $("#stats");
   box.replaceChildren();
   const words = allWords();
-  const known = words.filter((w) => wordStatus(w.id) === "known").length;
   const seen = words.filter((w) => cardState(w.id)).length;
   const items = [
     [dueCards().length, t("statDue")],
     [newCardsAvailable().length, t("statNew")],
     [seen + " / " + words.length, t("statSeen")],
-    [known, t("statKnown")],
-    ["🔥 " + streak(), t("statStreak")],
   ];
+  // Streak steht oben in der Kopfzeile
+  const chip = $("#streakChip");
+  chip.textContent = "🔥 " + streak();
+  chip.title = t("statStreak");
   items.forEach(([v, l]) => {
     const s = el("div", "stat");
     s.append(el("b", null, String(v)), el("span", null, l));
     box.append(s);
   });
-  const pct = Math.round((known / words.length) * 100);
+  const pct = Math.round((seen / words.length) * 100);
   const bar = el("div", "progress");
   const fill = el("div", "progress-fill");
   fill.style.width = pct + "%";
@@ -342,7 +344,6 @@ function syncControls() {
   $("#listenToggle").checked = STATE.settings.listening;
   $("#directionSelect").value = STATE.settings.direction;
   $("#directionSelect").disabled = STATE.settings.listening;
-  $("#newPerDay").value = STATE.settings.newPerDay;
   $("#autoSpeak").checked = STATE.settings.autoSpeak;
   $("#courseSelect").value = courseId();
   $("#displayName").value = STATE.settings.displayName || "";
@@ -412,9 +413,6 @@ function bindOnce() {
   $("#filter").addEventListener("change", () => renderList(true));
   $("#loadMore").addEventListener("click", () => renderList(false));
 
-  $("#newPerDay").addEventListener("change", (e) => {
-    STATE.settings.newPerDay = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0)); saveState();
-  });
   $("#autoSpeak").addEventListener("change", (e) => { STATE.settings.autoSpeak = e.target.checked; saveState(); });
   $("#voiceSelect").addEventListener("change", (e) => { STATE.settings.voice = e.target.value; saveState(); renderVoiceNote(); });
   $("#testVoice").addEventListener("click", () => speak(course().testPhrase));
@@ -424,6 +422,7 @@ function bindOnce() {
   $("#signInBtn").addEventListener("click", signIn);
   $("#signOutBtn").addEventListener("click", signOut);
   $("#syncBadge").addEventListener("click", () => showPage("settings"));
+  $("#settingsBtn").addEventListener("click", () => showPage("settings"));
   $("#dailyClose").addEventListener("click", () => $("#dailyModal").classList.add("hidden"));
   $("#dailyModal").addEventListener("click", (e) => { if (e.target.id === "dailyModal") $("#dailyModal").classList.add("hidden"); });
   $("#unlockBtn").addEventListener("click", () => { const n = unlockNextSentence(); saveState(); renderSentences(); if (n) speak(n.tg); });
