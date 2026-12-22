@@ -18,7 +18,8 @@ function applyNetPolicy() {
     setSyncStatus("paused");
   } else if (!SYNC.unsub) {
     startListening();
-    if (typeof loadGifts === "function") setTimeout(loadGifts, 1500);
+    setTimeout(loadGifts, 1500);
+    setTimeout(loadVoiceClips, 2000);
   }
 }
 if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener("change", applyNetPolicy);
@@ -76,9 +77,9 @@ async function initSync() {
       SYNC.user = user;
       if (SYNC.unsub) { SYNC.unsub(); SYNC.unsub = null; }
       stopCompare(); CMP.people = null; SYNC.statsSent = false;
-      if (user) applyNetPolicy(); else setSyncStatus("signedout");
+      if (user) applyNetPolicy(); else { setSyncStatus("signedout"); clearVoiceClips(); }
       renderPushPanel();
-      if (user) { refreshPush(); setTimeout(loadGifts, 1500); }
+      if (user) { refreshPush(); setTimeout(loadGifts, 1500); loadVoiceClips(); }
       if (document.getElementById("page-progress").classList.contains("active")) renderProgress();
     });
     authMod.getRedirectResult(auth).catch(() => {});

@@ -29,6 +29,18 @@ match /gifts/{id} {
 }
 ```
 
+Für eigene Aufnahmen in der Wortliste zusätzlich an derselben Stelle:
+
+```
+match /voices/{pair}/clips/{wordId} {
+  // pair = Absender_Empfänger: beide dürfen anhören, nur der Absender darf aufnehmen
+  allow read: if request.auth != null && request.auth.uid in pair.split('_');
+  allow create, update: if request.auth != null && pair.split('_')[0] == request.auth.uid
+    && request.resource.data.keys().hasOnly(['tg', 'audio', 'u'])
+    && (request.resource.data.audio == null || request.resource.data.audio.size() < 300000);
+}
+```
+
 ## 2. Dateien hochladen
 `index.html`, `sw.js`, `css/style.css`, `js/gift.js` (neu), `js/app.js`, `js/sync.js`, `js/storage.js`, `js/srs.js`, `push/send-daily.mjs`.
 

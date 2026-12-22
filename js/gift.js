@@ -7,8 +7,8 @@ const GIFT_TXT = {
     secGift: "Für dich", giftNavSend: "Verschicken", giftNavGet: "Erhalten", giftNavArchive: "Archiv",
     giftSignIn: "Melde dich in den Einstellungen mit Google an, um „Für dich“ zu nutzen.",
     giftPaused: "Mobile Daten: „Für dich“ wird im WLAN aktualisiert.",
-    giftPickTitle: "Wer ist dein Partner?", giftPickNote: "Wähle die Person aus, der du Geschenke schicken möchtest. Ihr müsst euch gegenseitig auswählen.",
-    giftPickNone: "Noch niemand gefunden. Dein Partner muss sich einmal in der App anmelden.", giftChange: "Partner ändern",
+    giftPickTitle: "Wem möchtest du Geschenke schicken?", giftPickNote: "Wähle eine Person aus. Ihr müsst euch gegenseitig auswählen.",
+    giftPickNone: "Noch niemand gefunden. Die andere Person muss sich einmal in der App anmelden.", giftChange: "Person ändern",
     giftFor: (n) => `Geschenk für ${n}`, giftPerDay: "1 pro Tag", giftWhen: "Für wann?", giftToday: "Heute", giftTomorrow: "Morgen",
     giftSent: "✓ verschickt", giftOpenedMark: "✓ geöffnet", giftEditable: (n) => `Du kannst es noch ändern, bis ${n} es öffnet.`,
     giftWhat: "Was?", giftWord: "Wort", giftSentence: "Satz",
@@ -31,8 +31,8 @@ const GIFT_TXT = {
     secGift: "For you", giftNavSend: "Send", giftNavGet: "Received", giftNavArchive: "Archive",
     giftSignIn: "Sign in with Google in the settings to use “For you”.",
     giftPaused: "Mobile data: “For you” updates on Wi-Fi.",
-    giftPickTitle: "Who is your partner?", giftPickNote: "Choose the person you want to send gifts to. You both need to choose each other.",
-    giftPickNone: "Nobody found yet. Your partner has to sign in to the app once.", giftChange: "Change partner",
+    giftPickTitle: "Who do you want to send gifts to?", giftPickNote: "Choose a person. You both need to choose each other.",
+    giftPickNone: "Nobody found yet. The other person has to sign in to the app once.", giftChange: "Change person",
     giftFor: (n) => `Gift for ${n}`, giftPerDay: "1 per day", giftWhen: "For when?", giftToday: "Today", giftTomorrow: "Tomorrow",
     giftSent: "✓ sent", giftOpenedMark: "✓ opened", giftEditable: (n) => `You can still change it until ${n} opens it.`,
     giftWhat: "What?", giftWord: "Word", giftSentence: "Sentence",
@@ -55,8 +55,8 @@ const GIFT_TXT = {
     secGift: "Pro tebe", giftNavSend: "Poslat", giftNavGet: "Přijaté", giftNavArchive: "Archiv",
     giftSignIn: "Pro „Pro tebe“ se přihlas v nastavení přes Google.",
     giftPaused: "Mobilní data: „Pro tebe“ se aktualizuje na Wi-Fi.",
-    giftPickTitle: "Kdo je tvůj partner?", giftPickNote: "Vyber osobu, které chceš posílat dárky. Musíte si vybrat navzájem.",
-    giftPickNone: "Zatím nikdo. Partner se musí jednou přihlásit do aplikace.", giftChange: "Změnit partnera",
+    giftPickTitle: "Komu chceš posílat dárky?", giftPickNote: "Vyber osobu. Musíte si vybrat navzájem.",
+    giftPickNone: "Zatím nikdo. Druhá osoba se musí jednou přihlásit do aplikace.", giftChange: "Změnit osobu",
     giftFor: (n) => `Dárek pro ${n}`, giftPerDay: "1 denně", giftWhen: "Na kdy?", giftToday: "Dnes", giftTomorrow: "Zítra",
     giftSent: "✓ posláno", giftOpenedMark: "✓ otevřeno", giftEditable: (n) => `Můžeš ho ještě změnit, dokud ho ${n} neotevře.`,
     giftWhat: "Co?", giftWord: "Slovo", giftSentence: "Věta",
@@ -151,7 +151,7 @@ async function renderPartnerPick(box) {
     b.append(el("b", null, p.name || "?"), el("span", "story-meta", p.course === "de" ? "🇩🇪 Deutsch" : "🇨🇿 Čeština"));
     b.addEventListener("click", () => {
       Object.assign(STATE.settings, { partnerUid: p.uid, partnerName: p.name || "?", partnerCourse: p.course || "de" });
-      saveState(); GIFT.form = null; loadGifts(); renderGiftSend();
+      saveState(); GIFT.form = null; loadGifts(); renderGiftSend(); loadVoiceClips();
     });
     list.append(b);
   });
@@ -498,7 +498,7 @@ function renderGiftArchive() {
   box.append(el("p", "muted small gift-keep", t("giftKeepHint")));
   if (p) {
     const ch = el("button", "ghost", t("giftChange"));
-    ch.addEventListener("click", () => { delete STATE.settings.partnerUid; saveState(); GIFT.people = null; showPage("giftSend"); });
+    ch.addEventListener("click", () => { delete STATE.settings.partnerUid; saveState(); loadVoiceClips(); GIFT.people = null; showPage("giftSend"); });
     box.append(ch);
   }
 }

@@ -517,3 +517,13 @@ button.danger { background: none; color: var(--again); border: 1px solid var(--a
 .gift-keep { margin-top: 14px; }
 .gift-people { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .badge.gift { background: var(--hard-soft); }
+.gift-modal .btn-row button { flex: 1; }
+
+/* Aufnahmen in der Wortliste */
+.list-switch { margin-bottom: 14px; }
+#otherList .icon { min-width: 38px; min-height: 38px; font-size: 17px; }
+#otherList td.cz { overflow-wrap: anywhere; }
+.voice-own { color: var(--good); }
+.voice-live { color: var(--again); animation: pulse 1s infinite; }
+.voice-chip { font-size: 11px; font-weight: 700; color: var(--good); }
+.voice-wait { color: var(--muted); font-size: 13px; }

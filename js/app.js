@@ -59,7 +59,8 @@ function showPage(name) {
   $$(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
   renderSubNav();
   $("#settingsBtn").classList.toggle("active", name === "settings");
-  if (name === "words") renderList(true);
+  if (name === "words") { renderWordsPage(); loadVoiceClips(); }
+  else if (VOX.rec && VOX.rec.mr && VOX.rec.mr.state === "recording") VOX.rec.mr.stop();
   if (name === "learn") renderLearn();
   if (name === "practice") renderPractice();
   if (name === "sentences") renderSentences();
@@ -90,7 +91,7 @@ function setLang(lang) {
 function rerenderActive() {
   renderSubNav();
   const active = document.querySelector(".page.active").id.replace("page-", "");
-  if (active === "words") renderList(true);
+  if (active === "words") renderWordsPage();
   if (active === "practice") renderExercise();
   if (active === "sentences") renderSentences();
   if (active === "videos") renderVideos();
@@ -165,6 +166,7 @@ function renderLearn(keepCard) {
   if (isNew) meta.append(el("span", "badge new", t("newCard")));
   if (STATE.gifted && STATE.gifted[w.id]) meta.append(el("span", "badge gift", "🎁"));
   if (w.custom) meta.append(el("span", "badge", t("custom")));
+  if (voiceClip(w.tg)) meta.append(el("span", "badge", "🎙 " + partner().name));
   const tn = t("typeNames")[w.type];
   if (tn) meta.append(el("span", "badge", tn));
 
@@ -282,9 +284,11 @@ function renderList(reset) {
   slice.forEach((w) => {
     const tr = document.createElement("tr");
     const st = wordStatus(w.id);
+    const czTd = el("td", "cz", w.tg);
+    if (voiceClip(w.tg)) czTd.append(el("div", "voice-chip", "🎙 " + partner().name));
     tr.append(
       el("td", "rank", w.custom ? "★" : String(w.rank)),
-      el("td", "cz", w.tg),
+      czTd,
       el("td", null, nativeOf(w)),
       el("td", null, t("typeNames")[w.type] || ""),
     );
@@ -485,6 +489,8 @@ function bindOnce() {
   $("#displayName").addEventListener("change", (e) => { STATE.settings.displayName = e.target.value.trim().slice(0, 30); saveState(); });
   $("#search").addEventListener("input", () => renderList(true));
   $("#filter").addEventListener("change", () => renderList(true));
+  $("#otherSearch").addEventListener("input", () => renderOtherList(true));
+  $("#otherMore").addEventListener("click", () => { otherShown += PAGE; renderOtherList(false); });
   $("#loadMore").addEventListener("click", () => renderList(false));
 
   $("#autoSpeak").addEventListener("change", (e) => { STATE.settings.autoSpeak = e.target.checked; saveState(); });
@@ -530,6 +536,7 @@ window.onStateReplaced = function () {
   if (current && cardState(current.word.id) && cardState(current.word.id).due > Date.now()) current = null;
   renderLearn(!!current);
   if (!$("#page-practice").classList.contains("active")) rerenderActive();
+  loadVoiceClips();
 };
 
 bindOnce();
@@ -554,3 +561,5 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
 // Eingebaute deutsche Stimme vorab laden
 window.addEventListener("load", () => loadAudioDe());
+// Aufnahmen vom Gerät laden (geht auch offline)
+loadVoiceClips();

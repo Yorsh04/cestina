@@ -12,7 +12,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=16">
   <script>
     // Design sofort setzen (bevor die Seite gezeichnet wird), Standard: Outdoor dunkel
     try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("cestina-app-v1") || "{}").settings.uiTheme || "outdoorDark"; }
@@ -158,6 +158,8 @@
 
     <!-- WÖRTER -->
     <section id="page-words" class="page">
+      <div class="subnav list-switch hidden" id="listSwitch"></div>
+      <div id="ownWords">
       <div class="panel">
         <h2 data-i18n="addTitle">Eigenes Wort hinzufügen</h2>
         <form id="addForm" class="add-form">
@@ -190,6 +192,17 @@
           <tbody id="wordList"></tbody>
         </table>
         <button class="ghost wide" id="loadMore" data-i18n="loadMore">Mehr anzeigen</button>
+      </div>
+      </div>
+      <div id="otherWords" class="panel hidden">
+        <div id="otherNote"></div>
+        <div id="otherTools">
+          <div class="list-tools"><input id="otherSearch" type="search" placeholder="Suchen …" data-i18n-ph="phSearch"></div>
+          <div class="gift-chips" id="otherChips"></div>
+        </div>
+        <div class="list-count" id="otherCount"></div>
+        <table class="word-table"><tbody id="otherList"></tbody></table>
+        <button class="ghost wide hidden" id="otherMore" data-i18n="loadMore">Mehr anzeigen</button>
       </div>
     </section>
 
@@ -291,27 +304,28 @@
   <div class="toast hidden" id="toast"></div>
   <div class="viz-tip hidden" id="vizTip" role="tooltip"></div>
 
-  <script src="js/words.js?v=15"></script>
-  <script src="js/words-de.js?v=15"></script>
-  <script src="js/sentences.js?v=15"></script>
-  <script src="js/stories.js?v=15"></script>
-  <script src="js/videos.js?v=15"></script>
-  <script src="js/videos-de.js?v=15"></script>
-  <script src="js/grammar.js?v=15"></script>
-  <script src="js/grammar-de.js?v=15"></script>
-  <script src="js/course.js?v=15"></script>
-  <script src="js/i18n.js?v=15"></script>
-  <script src="js/storage.js?v=15"></script>
-  <script src="js/srs.js?v=15"></script>
-  <script src="js/audio-de.js?v=15"></script>
-  <script src="js/speech.js?v=15"></script>
-  <script src="js/features.js?v=15"></script>
-  <script src="js/read.js?v=15"></script>
-  <script src="js/progress.js?v=15"></script>
-  <script src="js/firebase-config.js?v=15"></script>
-  <script src="js/sync.js?v=15"></script>
-  <script src="js/push.js?v=15"></script>
-  <script src="js/gift.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/words.js?v=16"></script>
+  <script src="js/words-de.js?v=16"></script>
+  <script src="js/sentences.js?v=16"></script>
+  <script src="js/stories.js?v=16"></script>
+  <script src="js/videos.js?v=16"></script>
+  <script src="js/videos-de.js?v=16"></script>
+  <script src="js/grammar.js?v=16"></script>
+  <script src="js/grammar-de.js?v=16"></script>
+  <script src="js/course.js?v=16"></script>
+  <script src="js/i18n.js?v=16"></script>
+  <script src="js/storage.js?v=16"></script>
+  <script src="js/srs.js?v=16"></script>
+  <script src="js/audio-de.js?v=16"></script>
+  <script src="js/speech.js?v=16"></script>
+  <script src="js/features.js?v=16"></script>
+  <script src="js/read.js?v=16"></script>
+  <script src="js/progress.js?v=16"></script>
+  <script src="js/firebase-config.js?v=16"></script>
+  <script src="js/sync.js?v=16"></script>
+  <script src="js/push.js?v=16"></script>
+  <script src="js/gift.js?v=16"></script>
+  <script src="js/voices.js?v=16"></script>
+  <script src="js/app.js?v=16"></script>
 </body>
 </html>
