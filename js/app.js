@@ -346,17 +346,17 @@ function syncControls() {
   $("#directionSelect").disabled = STATE.settings.listening;
   $("#autoSpeak").checked = STATE.settings.autoSpeak;
   $("#courseSelect").value = courseId();
-  $("#themeSelect").value = STATE.settings.theme || "olive";
+  $("#themeSelect").value = STATE.settings.uiTheme || "outdoorDark";
   applyTheme();
   $("#displayName").value = STATE.settings.displayName || "";
   renderLangSwitch();
 }
 
 function applyTheme() {
-  const th = STATE.settings.theme || "olive";
+  const th = STATE.settings.uiTheme || "outdoorDark";
   document.documentElement.dataset.theme = th;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = th === "dark" ? "#1b1f29" : th === "classic" ? "#11457e" : "#F8F3EA";
+  if (meta) meta.content = { dark: "#1b1f29", classic: "#11457e", olive: "#F8F3EA", outdoor: "#F4F5F1", outdoorDark: "#191B18" }[th] || "#191B18";
 }
 
 // Sprachschalter: im Tschechisch-Kurs DE/EN, im Deutsch-Kurs CS/EN
@@ -417,7 +417,7 @@ function bindOnce() {
 
   $("#addForm").addEventListener("submit", addCustom);
   $("#courseSelect").addEventListener("change", (e) => setCourse(e.target.value));
-  $("#themeSelect").addEventListener("change", (e) => { STATE.settings.theme = e.target.value; saveState(); applyTheme(); });
+  $("#themeSelect").addEventListener("change", (e) => { STATE.settings.uiTheme = e.target.value; saveState(); applyTheme(); });
   $("#displayName").addEventListener("change", (e) => { STATE.settings.displayName = e.target.value.trim().slice(0, 30); saveState(); });
   $("#search").addEventListener("input", () => renderList(true));
   $("#filter").addEventListener("change", () => renderList(true));

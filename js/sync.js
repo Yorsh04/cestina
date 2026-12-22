@@ -95,7 +95,7 @@ function startListening() {
 
 // Unterscheidet sich der gemeinsame Stand vom Stand in der Cloud? (Stimme ist gerätespezifisch und zählt nicht.)
 function needsPush(remote) {
-  const strip = (s) => JSON.stringify({ ...s, settings: { ...s.settings, voice: "", theme: "" } });
+  const strip = (s) => JSON.stringify({ ...s, settings: { ...s.settings, voice: "", theme: "", uiTheme: "" } });
   return strip(mergeStates(STATE, remote)) !== strip(mergeStates(remote, remote));
 }
 
