@@ -40,6 +40,7 @@ async function initSync() {
     const app = appMod.initializeApp(FIREBASE_CONFIG);
     const auth = authMod.getAuth(app);
     const db = fsMod.getFirestore(app);
+    SYNC.app = app;
     SYNC.api = { auth, db, authMod, fsMod };
     setSyncStatus("signedout");
     authMod.onAuthStateChanged(auth, (user) => {
@@ -47,6 +48,8 @@ async function initSync() {
       if (SYNC.unsub) { SYNC.unsub(); SYNC.unsub = null; }
       stopCompare(); CMP.people = null; SYNC.statsSent = false;
       if (user) startListening(); else setSyncStatus("signedout");
+      renderPushPanel();
+      if (user) refreshPush();
       if (document.getElementById("page-progress").classList.contains("active")) renderProgress();
     });
     authMod.getRedirectResult(auth).catch(() => {});

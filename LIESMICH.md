@@ -55,3 +55,7 @@ Siehe `SYNC-ANLEITUNG.md`. Ohne Sync bleibt der Fortschritt im jeweiligen Browse
 - Reiter „Lesen“: kurze Geschichten (je 8 für Tschechisch und Deutsch) in `js/stories.js`.
 - Sortiert danach, wie viele Wörter der Geschichte du schon lernst. Grün markierte Wörter lernst du schon; Tippen zeigt die Übersetzung.
 - Neue Geschichte: Eintrag in `STORIES_CZ` oder `STORIES_DE` ergänzen. Gebeugte Wörter als `Form|Grundform` schreiben (z. B. `psa|pes`), damit sie einem Listenwort zugeordnet werden.
+
+## Benachrichtigung (Satz des Tages um 11 Uhr)
+- Schalter in ⚙ → „Benachrichtigung“ (pro Gerät). Einrichtung siehe `PUSH-ANLEITUNG.md`.
+- Dateien: `sw.js`, `js/push.js`, `push/send-daily.mjs`, `.github/workflows/daily-push.yml`.

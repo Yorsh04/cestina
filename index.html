@@ -6,10 +6,13 @@
   <title>Čeština – Tschechisch lernen</title>
   <meta name="theme-color" content="#191B18">
   <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=12">
   <script>
     // Design sofort setzen (bevor die Seite gezeichnet wird), Standard: Outdoor dunkel
     try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("cestina-app-v1") || "{}").settings.uiTheme || "outdoorDark"; }
@@ -18,17 +21,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-name">Čeština</span><span class="flag flag-cz" aria-hidden="true"></span></div>
-    <nav class="tabs" id="tabs">
-      <button data-page="learn" class="active" data-i18n="navLearn">Lernen</button>
-      <button data-page="practice" data-i18n="navPractice">Üben</button>
-      <button data-page="sentences" data-i18n="navSentences">Sätze</button>
-      <button data-page="read" data-i18n="navRead">Lesen</button>
-      <button data-page="videos" data-i18n="navVideos">Videos</button>
-      <button data-page="grammar" data-i18n="navGrammar">Grammatik</button>
-      <button data-page="progress" data-i18n="navProgress">Fortschritt</button>
-      <button data-page="words" data-i18n="navWords">Wörter</button>
-    </nav>
+    <div class="brand" style="flex:1"><span class="brand-name">Čeština</span><span class="flag flag-cz" aria-hidden="true"></span></div>
     <span class="streak-chip" id="streakChip">🔥 0</span>
     <button class="sync-badge off hidden" id="syncBadge" title="">☁︎</button>
     <div class="lang-switch" role="group" aria-label="Sprache / Jazyk"></div>
@@ -36,6 +29,7 @@
   </header>
 
   <main>
+    <nav class="subnav hidden" id="subNav"></nav>
     <!-- LERNEN -->
     <section id="page-learn" class="page active">
       <div class="stats" id="stats"></div>
@@ -235,6 +229,16 @@
       </div>
 
       <div class="panel">
+        <h2 data-i18n="pushTitle">Benachrichtigung</h2>
+        <label class="toggle">
+          <input type="checkbox" id="pushToggle">
+          <span class="slider"></span>
+          <span data-i18n="pushToggle">Satz des Tages um 11 Uhr aufs Handy</span>
+        </label>
+        <p class="note" id="pushNote"></p>
+      </div>
+
+      <div class="panel">
         <h2 data-i18n="syncTitle">Sync zwischen Geräten</h2>
         <p class="note" id="syncStatus"></p>
         <div class="btn-row">
@@ -255,6 +259,12 @@
     </section>
   </main>
 
+  <nav class="bottom-nav" id="bottomNav">
+    <button data-sec="learn"><span class="bn-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="16" rx="2"></rect><path d="M7 3h12a2 2 0 0 1 2 2v14"></path></svg></span><span data-i18n="secLearn">Lernen</span></button>
+    <button data-sec="read"><span class="bn-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"></path></svg></span><span data-i18n="secRead">Lesen</span></button>
+    <button data-sec="explore"><span class="bn-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></span><span data-i18n="secExplore">Entdecken</span></button>
+    <button data-sec="progress"><span class="bn-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg></span><span data-i18n="secProgress">Fortschritt</span></button>
+  </nav>
   <div class="word-pop hidden" id="wordPop"></div>
   <div class="modal hidden" id="dailyModal">
     <div class="modal-box">
@@ -266,24 +276,25 @@
   <div class="toast hidden" id="toast"></div>
   <div class="viz-tip hidden" id="vizTip" role="tooltip"></div>
 
-  <script src="js/words.js?v=10"></script>
-  <script src="js/words-de.js?v=10"></script>
-  <script src="js/sentences.js?v=10"></script>
-  <script src="js/stories.js?v=10"></script>
-  <script src="js/videos.js?v=10"></script>
-  <script src="js/videos-de.js?v=10"></script>
-  <script src="js/grammar.js?v=10"></script>
-  <script src="js/grammar-de.js?v=10"></script>
-  <script src="js/course.js?v=10"></script>
-  <script src="js/i18n.js?v=10"></script>
-  <script src="js/storage.js?v=10"></script>
-  <script src="js/srs.js?v=10"></script>
-  <script src="js/speech.js?v=10"></script>
-  <script src="js/features.js?v=10"></script>
-  <script src="js/read.js?v=10"></script>
-  <script src="js/progress.js?v=10"></script>
-  <script src="js/firebase-config.js?v=10"></script>
-  <script src="js/sync.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/words.js?v=12"></script>
+  <script src="js/words-de.js?v=12"></script>
+  <script src="js/sentences.js?v=12"></script>
+  <script src="js/stories.js?v=12"></script>
+  <script src="js/videos.js?v=12"></script>
+  <script src="js/videos-de.js?v=12"></script>
+  <script src="js/grammar.js?v=12"></script>
+  <script src="js/grammar-de.js?v=12"></script>
+  <script src="js/course.js?v=12"></script>
+  <script src="js/i18n.js?v=12"></script>
+  <script src="js/storage.js?v=12"></script>
+  <script src="js/srs.js?v=12"></script>
+  <script src="js/speech.js?v=12"></script>
+  <script src="js/features.js?v=12"></script>
+  <script src="js/read.js?v=12"></script>
+  <script src="js/progress.js?v=12"></script>
+  <script src="js/firebase-config.js?v=12"></script>
+  <script src="js/sync.js?v=12"></script>
+  <script src="js/push.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

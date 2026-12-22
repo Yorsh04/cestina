@@ -11,3 +11,6 @@ const FIREBASE_CONFIG = {
   appId: "1:372911213678:web:9336572a1108715044ea7f"
 };
 
+// Schlüssel für Benachrichtigungen (Web-Push), siehe PUSH-ANLEITUNG.md.
+// Firebase Console → Projekteinstellungen → Cloud Messaging → Web-Push-Zertifikate → "Schlüsselpaar".
+const FIREBASE_VAPID_KEY = "BMbBgPPddQdV5a7iaP793nB6LiHEH0zyypbTgsFkWgqjx0zj8HauGO4aDfI1EczU_4DQyZb4oHU3TqFrp_qRRPc";

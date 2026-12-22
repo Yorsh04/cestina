@@ -27,9 +27,36 @@ function toast(msg) {
 }
 
 /* ---------- Navigation & Sprache ---------- */
+// Vier Bereiche in der Leiste unten, darin Unterseiten
+const SECTIONS = [
+  { id: "learn", pages: [["learn", "subCards"], ["practice", "navPractice"]] },
+  { id: "read", pages: [["read", "subStories"], ["sentences", "navSentences"]] },
+  { id: "explore", pages: [["videos", "navVideos"], ["grammar", "navGrammar"], ["words", "navWords"]] },
+  { id: "progress", pages: [["progress", "navProgress"]] },
+];
+const lastSub = {};
+let curPage = "learn";
+
+function renderSubNav() {
+  const sec = SECTIONS.find((s) => s.pages.some((p) => p[0] === curPage));
+  $$("#bottomNav button").forEach((b) => b.classList.toggle("active", !!sec && b.dataset.sec === sec.id));
+  const nav = $("#subNav");
+  nav.replaceChildren();
+  nav.classList.toggle("hidden", !sec || sec.pages.length < 2);
+  if (!sec) return;
+  sec.pages.forEach(([pg, key]) => {
+    const b = el("button", pg === curPage ? "active" : null, t(key));
+    b.addEventListener("click", () => showPage(pg));
+    nav.append(b);
+  });
+}
+
 function showPage(name) {
+  curPage = name;
+  const sec = SECTIONS.find((s) => s.pages.some((p) => p[0] === name));
+  if (sec) lastSub[sec.id] = name;
   $$(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
-  $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
+  renderSubNav();
   $("#settingsBtn").classList.toggle("active", name === "settings");
   if (name === "words") renderList(true);
   if (name === "learn") renderLearn();
@@ -40,6 +67,7 @@ function showPage(name) {
   if (name === "videos") renderVideos();
   if (name === "grammar") renderGrammar();
   if (name === "progress") renderProgress();
+  if (name === "settings") renderPushPanel();
   if (name !== "progress") stopCompare();
   window.scrollTo(0, 0);
 }
@@ -53,9 +81,12 @@ function setLang(lang) {
   rerenderActive();
   renderVoiceNote();
   setSyncStatus(SYNC.status);
+  renderPushPanel();
+  refreshPush();
 }
 
 function rerenderActive() {
+  renderSubNav();
   const active = document.querySelector(".page.active").id.replace("page-", "");
   if (active === "words") renderList(true);
   if (active === "practice") renderExercise();
@@ -400,6 +431,7 @@ function setCourse(id) {
   init();
   rerenderActive();
   checkDailySentence();
+  refreshPush();
 }
 
 function init() {
@@ -415,7 +447,12 @@ let bound = false;
 function bindOnce() {
   if (bound) return;
   bound = true;
-  $$("#tabs button").forEach((b) => b.addEventListener("click", () => showPage(b.dataset.page)));
+  $$("#bottomNav button").forEach((b) => b.addEventListener("click", () => {
+    const sec = SECTIONS.find((x) => x.id === b.dataset.sec);
+    showPage(lastSub[sec.id] || sec.pages[0][0]);
+  }));
+  renderSubNav();
+  $("#pushToggle").addEventListener("change", onPushToggle);
   $("#showBtn").addEventListener("click", reveal);
   $("#card").addEventListener("click", (e) => { if (!e.target.closest("button")) reveal(); });
   $$("#rateRow button").forEach((b) => b.addEventListener("click", () => doRate(b.dataset.rate)));
