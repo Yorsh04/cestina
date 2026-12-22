@@ -50,3 +50,8 @@ Siehe `SYNC-ANLEITUNG.md`. Ohne Sync bleibt der Fortschritt im jeweiligen Browse
 - `js/course.js` – Kurswahl
 - `js/progress.js` – Karteifächer-Diagramm und Vergleich
 - `js/app.js` – Oberfläche
+
+## Lesen (Geschichten)
+- Reiter „Lesen“: kurze Geschichten (je 8 für Tschechisch und Deutsch) in `js/stories.js`.
+- Sortiert danach, wie viele Wörter der Geschichte du schon lernst. Grün markierte Wörter lernst du schon; Tippen zeigt die Übersetzung.
+- Neue Geschichte: Eintrag in `STORIES_CZ` oder `STORIES_DE` ergänzen. Gebeugte Wörter als `Form|Grundform` schreiben (z. B. `psa|pes`), damit sie einem Listenwort zugeordnet werden.

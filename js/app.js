@@ -35,6 +35,8 @@ function showPage(name) {
   if (name === "learn") renderLearn();
   if (name === "practice") renderPractice();
   if (name === "sentences") renderSentences();
+  if (name === "read") renderRead();
+  if (name !== "read") hideWordPop();
   if (name === "videos") renderVideos();
   if (name === "grammar") renderGrammar();
   if (name === "progress") renderProgress();
@@ -71,16 +73,26 @@ function renderStats() {
   const seen = words.filter((w) => cardState(w.id)).length;
   const items = [
     [dueCards().length, t("statDue")],
-    [newCardsAvailable().length, t("statNew")],
+    [STATE.daily.newDone + " / " + dailyGoal(), t("statNew") + " ✎", "goal"],
     [seen + " / " + words.length, t("statSeen")],
   ];
   // Streak steht oben in der Kopfzeile
   const chip = $("#streakChip");
   chip.textContent = "🔥 " + streak();
   chip.title = t("statStreak");
-  items.forEach(([v, l]) => {
-    const s = el("div", "stat");
+  items.forEach(([v, l, kind]) => {
+    const s = el(kind ? "button" : "div", "stat" + (kind ? " stat-goal" : ""));
     s.append(el("b", null, String(v)), el("span", null, l));
+    if (kind) {
+      const g = dailyGoal(), d = STATE.daily.newDone;
+      const tr = el("i", "stat-track");
+      const f = el("i", "stat-fill");
+      f.style.width = (g ? Math.min(100, (d / g) * 100) : 100) + "%";
+      tr.append(f);
+      s.append(tr);
+      s.title = t("goalTitle");
+      s.addEventListener("click", () => $("#goalModal").classList.remove("hidden"));
+    }
     box.append(s);
   });
   const pct = Math.round((seen / words.length) * 100);
@@ -175,6 +187,8 @@ function doRate(r) {
 
 /* ---------- Tagesziel: neue Wörter heute ---------- */
 const GOAL_CHIPS = [0, 5, 10, 15, 20, 30];
+document.addEventListener("click", (e) => { if (e.target.id === "goalModal") e.target.classList.add("hidden"); });
+
 function renderGoal() {
   const box = $("#goalBox");
   box.replaceChildren();
@@ -205,7 +219,9 @@ function renderGoal() {
   const left = Math.max(0, goal - done);
   const mins = Math.max(1, Math.round(left * 1.5 + dueCards().length * 0.25));
   const info = el("div", "goal-info", goal && done >= goal ? t("goalDone") + " · " + t("goalProgress", done, goal) : t("goalProgress", done, goal) + " · " + t("goalMinutes", mins));
-  box.append(head, chips, track, info);
+  const close = el("button", "primary goal-close", t("goalOk"));
+  close.addEventListener("click", () => $("#goalModal").classList.add("hidden"));
+  box.append(head, chips, track, info, close);
 }
 
 /* ---------- Wortliste ---------- */

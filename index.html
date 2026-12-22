@@ -9,7 +9,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
   <script>
     // Design sofort setzen (bevor die Seite gezeichnet wird), Standard: Outdoor dunkel
     try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("cestina-app-v1") || "{}").settings.uiTheme || "outdoorDark"; }
@@ -23,6 +23,7 @@
       <button data-page="learn" class="active" data-i18n="navLearn">Lernen</button>
       <button data-page="practice" data-i18n="navPractice">Üben</button>
       <button data-page="sentences" data-i18n="navSentences">Sätze</button>
+      <button data-page="read" data-i18n="navRead">Lesen</button>
       <button data-page="videos" data-i18n="navVideos">Videos</button>
       <button data-page="grammar" data-i18n="navGrammar">Grammatik</button>
       <button data-page="progress" data-i18n="navProgress">Fortschritt</button>
@@ -38,9 +39,11 @@
     <!-- LERNEN -->
     <section id="page-learn" class="page active">
       <div class="stats" id="stats"></div>
-      <div class="panel goal" id="goalBox"></div>
+      <div class="modal sheet hidden" id="goalModal">
+        <div class="panel goal" id="goalBox"></div>
+      </div>
 
-      <div class="mode-row">
+      <div class="mode-row compact">
         <label class="toggle">
           <input type="checkbox" id="listenToggle">
           <span class="slider"></span>
@@ -92,6 +95,10 @@
     </section>
 
     <!-- SÄTZE -->
+    <section id="page-read" class="page">
+      <div class="panel" id="readBox"></div>
+    </section>
+
     <section id="page-sentences" class="page">
       <div class="panel">
         <div class="sent-head">
@@ -248,6 +255,7 @@
     </section>
   </main>
 
+  <div class="word-pop hidden" id="wordPop"></div>
   <div class="modal hidden" id="dailyModal">
     <div class="modal-box">
       <div id="dailyBody"></div>
@@ -258,22 +266,24 @@
   <div class="toast hidden" id="toast"></div>
   <div class="viz-tip hidden" id="vizTip" role="tooltip"></div>
 
-  <script src="js/words.js?v=9"></script>
-  <script src="js/words-de.js?v=9"></script>
-  <script src="js/sentences.js?v=9"></script>
-  <script src="js/videos.js?v=9"></script>
-  <script src="js/videos-de.js?v=9"></script>
-  <script src="js/grammar.js?v=9"></script>
-  <script src="js/grammar-de.js?v=9"></script>
-  <script src="js/course.js?v=9"></script>
-  <script src="js/i18n.js?v=9"></script>
-  <script src="js/storage.js?v=9"></script>
-  <script src="js/srs.js?v=9"></script>
-  <script src="js/speech.js?v=9"></script>
-  <script src="js/features.js?v=9"></script>
-  <script src="js/progress.js?v=9"></script>
-  <script src="js/firebase-config.js?v=9"></script>
-  <script src="js/sync.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/words.js?v=10"></script>
+  <script src="js/words-de.js?v=10"></script>
+  <script src="js/sentences.js?v=10"></script>
+  <script src="js/stories.js?v=10"></script>
+  <script src="js/videos.js?v=10"></script>
+  <script src="js/videos-de.js?v=10"></script>
+  <script src="js/grammar.js?v=10"></script>
+  <script src="js/grammar-de.js?v=10"></script>
+  <script src="js/course.js?v=10"></script>
+  <script src="js/i18n.js?v=10"></script>
+  <script src="js/storage.js?v=10"></script>
+  <script src="js/srs.js?v=10"></script>
+  <script src="js/speech.js?v=10"></script>
+  <script src="js/features.js?v=10"></script>
+  <script src="js/read.js?v=10"></script>
+  <script src="js/progress.js?v=10"></script>
+  <script src="js/firebase-config.js?v=10"></script>
+  <script src="js/sync.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
