@@ -192,7 +192,16 @@ button.danger { background: none; color: var(--again); border: 1px solid var(--a
 /* Aussprache */
 .pron { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .pron-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 99px; padding: 6px 14px; cursor: pointer; font-size: 14px; }
-.pron-btn:disabled { color: var(--accent-2); border-color: var(--accent-2); }
+.pron-btn.rec { color: #fff; background: var(--accent-2); border-color: var(--accent-2); }
+.pron-live { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.pron-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; }
+.pron-bars i { width: 4px; height: 4px; border-radius: 2px; background: var(--line); transition: background .2s; }
+.pron-live.sound .pron-bars i { background: var(--hard); animation: bar .5s ease-in-out infinite alternate; }
+.pron-live.speech .pron-bars i { background: var(--good); }
+.pron-live.sound .pron-bars i:nth-child(2) { animation-delay: .1s; } .pron-live.sound .pron-bars i:nth-child(3) { animation-delay: .2s; }
+.pron-live.sound .pron-bars i:nth-child(4) { animation-delay: .3s; } .pron-live.sound .pron-bars i:nth-child(5) { animation-delay: .15s; }
+.pron-live.speech { color: var(--good); }
+@keyframes bar { from { height: 4px; } to { height: 18px; } }
 .pron-out { font-size: 14px; }
 .pron-out.ok { color: var(--good); }
 .pron-out.bad { color: var(--hard); }
@@ -264,3 +273,66 @@ button.danger { background: none; color: var(--again); border: 1px solid var(--a
 .ex-feedback.ok { color: var(--good); font-weight: 600; }
 .ex-feedback.bad { color: var(--again); font-weight: 600; }
 .ex-solution { color: var(--ink); font-weight: 400; }
+
+/* ---------- Kurs Deutsch: Flagge ---------- */
+.flag.flag-de { background: linear-gradient(to bottom, #000 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
+.flag.flag-de::before { display: none; }
+
+/* ---------- Tagesziel ---------- */
+.goal { margin-bottom: 16px; }
+.goal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.goal-step { display: flex; align-items: center; gap: 6px; }
+.goal-step .icon { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 18px; line-height: 1; }
+.goal-num { min-width: 2.2em; text-align: center; font-size: 22px; font-weight: 700; }
+.goal-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.goal-chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 4px 14px; cursor: pointer; }
+.goal-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.goal-track { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.goal-fill { height: 100%; background: var(--good); border-radius: 99px; transition: width .4s; }
+.goal-info { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+/* ---------- Diagramme (Fortschritt) ---------- */
+.viz-root {
+  --series-1: #257de0; --series-2: #ec4647; --series-3: #00b894; --series-other: #8a8f99;
+  --grid: #ecebe6;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root { --series-1: #338ced; --series-2: #eb6263; --series-3: #00a888; --series-other: #7d8492; --grid: #2b3140; }
+}
+.hbar { display: flex; flex-direction: column; gap: 6px; }
+.hbar-row { display: grid; grid-template-columns: minmax(90px, 34%) 1fr; align-items: center; gap: 12px; padding: 4px 0; cursor: default; }
+.hbar-label { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.hbar-label span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar-label small { color: var(--muted); font-size: 12px; }
+.hbar-track { display: flex; align-items: center; gap: 8px; min-width: 0; border-left: 1px solid var(--grid); padding-left: 0; }
+.hbar-bar { height: 20px; border-radius: 0 4px 4px 0; min-width: 0; transition: width .5s ease; flex: none; }
+.hbar-bar.zero { width: 0 !important; }
+.hbar-val { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; white-space: nowrap; color: var(--ink); }
+.hbar-row:hover .hbar-bar { filter: brightness(1.08); }
+.viz-table { margin-top: 12px; font-size: 14px; }
+.viz-table summary { cursor: pointer; color: var(--muted); }
+.viz-table table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+.viz-table th, .viz-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.viz-tip {
+  position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; box-shadow: var(--shadow); font-size: 14px; max-width: 260px;
+}
+.viz-tip b { display: block; }
+.note.warn { color: var(--hard); }
+
+/* ---------- Vergleich ---------- */
+.cmp-lead { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 4px 0 16px; padding: 12px 14px; background: var(--bg); border-radius: 12px; }
+.cmp-lead .crown { font-size: 28px; }
+.cmp-section { margin-bottom: 18px; }
+.cmp-section h3 { font-size: 15px; margin: 0 0 6px; color: var(--muted); font-weight: 600; }
+.cmp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.cmp-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cmp-head { display: flex; align-items: center; gap: 10px; }
+.cmp-head small { display: block; color: var(--muted); font-size: 12px; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.cmp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cmp-tile { background: var(--bg); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; }
+.cmp-big { font-size: 20px; font-weight: 700; }
+.cmp-tile small, .cmp-struggle small { color: var(--muted); font-size: 12px; }
+.cmp-word b { font-size: 17px; }
+.cmp-word span { color: var(--muted); }

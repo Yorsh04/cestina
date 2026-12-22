@@ -2,8 +2,12 @@
 const MIN = 60 * 1000, DAY = 24 * 60 * MIN;
 const KNOWN_DAYS = 21; // ab diesem Intervall gilt ein Wort als "sicher"
 
+function customWords() {
+  return STATE.custom.filter((w) => (w.course || "cz") === courseId()).map((w) => (w.tg ? w : Object.assign(w, { tg: w.cz })));
+}
+
 function allWords() {
-  return WORDS.concat(STATE.custom);
+  return course().words.concat(customWords());
 }
 
 function cardState(id) {
@@ -52,8 +56,55 @@ function endOfDayPlus(days) {
   return d.getTime();
 }
 
+// Wie viele neue Wörter heute? Eigene Tageswahl, sonst der Standard aus den Einstellungen.
+function dailyGoal() {
+  const g = STATE.daily.goal;
+  return typeof g === "number" ? g : STATE.settings.newPerDay + (STATE.daily.extraNew || 0);
+}
+
+function setDailyGoal(n) {
+  STATE.daily.goal = Math.max(0, Math.min(200, Math.round(n)));
+  STATE.daily.goalU = Date.now();
+  saveState();
+}
+
+// Schwierigstes Wort des Tages: "Nochmal" zählt 2, "Schwer" und falsche Übungen 1.
+function addStruggle(id, n) {
+  const today = todayStr();
+  if (!STATE.struggle || STATE.struggle.date !== today) STATE.struggle = { date: today, n: {} };
+  STATE.struggle.n[id] = (STATE.struggle.n[id] || 0) + n;
+}
+
+function struggleWord() {
+  const s = STATE.struggle;
+  if (!s || s.date !== todayStr()) return null;
+  const words = allWords();
+  let best = null, bestN = 0;
+  for (const [id, n] of Object.entries(s.n || {})) {
+    if (n > bestN) { const w = words.find((x) => x.id === id); if (w) { best = w; bestN = n; } }
+  }
+  return best ? { word: best, n: bestN } : null;
+}
+
+// Karteifächer (wie beim Leitner-Karteikasten), abgeleitet aus dem Wiederholungsabstand.
+const BOXES = [
+  { max: 1 }, { max: 3 }, { max: 8 }, { max: KNOWN_DAYS }, { max: Infinity },
+];
+function boxOf(card) {
+  const iv = card.interval || 0;
+  return BOXES.findIndex((b) => iv < b.max);
+}
+function boxCounts() {
+  const counts = BOXES.map(() => 0);
+  let fresh = 0;
+  allWords().forEach((w) => { const c = cardState(w.id); if (c) counts[boxOf(c)]++; else fresh++; });
+  return { counts, fresh };
+}
+
 function rate(id, rating) {
   const before = cardState(id);
+  if (rating === "again") addStruggle(id, 2);
+  else if (rating === "hard") addStruggle(id, 1);
   if (!before) STATE.daily.newDone++;
   STATE.cards[id] = { ...preview(before, rating), seen: true, u: Date.now() };
   STATE.daily.reviews++;
@@ -76,10 +127,9 @@ function dueCards() {
 }
 
 function newCardsAvailable() {
-  const limit = STATE.settings.newPerDay + STATE.daily.extraNew;
-  const left = Math.max(0, limit - STATE.daily.newDone);
+  const left = Math.max(0, dailyGoal() - STATE.daily.newDone);
   // Eigene Wörter zuerst, dann nach Häufigkeit
-  const fresh = STATE.custom.filter((w) => !cardState(w.id)).concat(WORDS.filter((w) => !cardState(w.id)));
+  const fresh = customWords().filter((w) => !cardState(w.id)).concat(course().words.filter((w) => !cardState(w.id)));
   return fresh.slice(0, left);
 }
 

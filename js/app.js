@@ -36,13 +36,15 @@ function showPage(name) {
   if (name === "sentences") renderSentences();
   if (name === "videos") renderVideos();
   if (name === "grammar") renderGrammar();
+  if (name === "progress") renderProgress();
+  if (name !== "progress") stopCompare();
   window.scrollTo(0, 0);
 }
 
 function setLang(lang) {
   STATE.settings.lang = lang;
   saveState();
-  $$(".lang-switch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+  renderLangSwitch();
   applyI18n();
   renderLearn(true);
   rerenderActive();
@@ -57,6 +59,7 @@ function rerenderActive() {
   if (active === "sentences") renderSentences();
   if (active === "videos") renderVideos();
   if (active === "grammar") renderGrammar();
+  if (active === "progress") renderProgress();
 }
 
 /* ---------- Lernen ---------- */
@@ -96,6 +99,7 @@ function chooseFront() {
 function renderLearn(keepCard) {
   rollDay();
   renderStats();
+  renderGoal();
   if (!keepCard || !current) {
     const w = nextCard(lastId);
     current = w ? { word: w, front: chooseFront() } : null;
@@ -123,18 +127,18 @@ function renderLearn(keepCard) {
 
   if (listening) {
     const b = el("button", "listen-big", "🔊");
-    b.addEventListener("click", () => speak(w.cz));
+    b.addEventListener("click", () => speak(w.tg));
     front.append(b, el("div", "prompt", t("listenPrompt")));
   } else if (current.front === "cz") {
-    front.append(el("div", "word cz", w.cz));
+    front.append(el("div", "word cz", w.tg));
   } else {
     front.append(el("div", "word", nativeOf(w)));
   }
 
-  if (listening || current.front === "native") back.append(el("div", "word cz", w.cz));
+  if (listening || current.front === "native") back.append(el("div", "word cz", w.tg));
   if (listening || current.front === "cz") back.append(el("div", "word native", nativeOf(w)));
 
-  if (revealed) back.append(pronounceWidget(w.cz));
+  if (revealed) back.append(pronounceWidget(w.tg));
   back.classList.toggle("hidden", !revealed);
   $("#speakBtn").classList.toggle("hidden", !(revealed || current.front === "cz"));
   $("#showBtn").classList.toggle("hidden", revealed);
@@ -148,7 +152,7 @@ function renderLearn(keepCard) {
     $("#ivGood").textContent = intervalLabel(preview(c, "good"));
     $("#ivEasy").textContent = intervalLabel(preview(c, "easy"));
   } else if (!keepCard && (listening || (current.front === "cz" && STATE.settings.autoSpeak))) {
-    setTimeout(() => speak(w.cz), 150);
+    setTimeout(() => speak(w.tg), 150);
   }
 }
 
@@ -156,7 +160,7 @@ function reveal() {
   if (!current || revealed) return;
   revealed = true;
   renderLearn(true);
-  if (current.front === "native" && STATE.settings.autoSpeak) speak(current.word.cz);
+  if (current.front === "native" && STATE.settings.autoSpeak) speak(current.word.tg);
 }
 
 function doRate(r) {
@@ -165,6 +169,41 @@ function doRate(r) {
   rate(current.word.id, r);
   current = null;
   renderLearn();
+}
+
+/* ---------- Tagesziel: neue Wörter heute ---------- */
+const GOAL_CHIPS = [0, 5, 10, 15, 20, 30];
+function renderGoal() {
+  const box = $("#goalBox");
+  box.replaceChildren();
+  const goal = dailyGoal();
+  const done = STATE.daily.newDone;
+  const head = el("div", "goal-head");
+  head.append(el("b", null, t("goalTitle")));
+  const step = el("div", "goal-step");
+  const minus = el("button", "icon", "−");
+  const num = el("span", "goal-num", String(goal));
+  const plus = el("button", "icon", "+");
+  minus.setAttribute("aria-label", "-1");
+  plus.setAttribute("aria-label", "+1");
+  minus.addEventListener("click", () => { setDailyGoal(goal - 1); renderLearn(true); });
+  plus.addEventListener("click", () => { setDailyGoal(goal + 1); renderLearn(true); });
+  step.append(minus, num, plus);
+  head.append(step);
+  const chips = el("div", "goal-chips");
+  GOAL_CHIPS.forEach((n) => {
+    const c = el("button", "goal-chip" + (n === goal ? " active" : ""), String(n));
+    c.addEventListener("click", () => { setDailyGoal(n); renderLearn(true); });
+    chips.append(c);
+  });
+  const track = el("div", "goal-track");
+  const fill = el("div", "goal-fill");
+  fill.style.width = (goal ? Math.min(100, (done / goal) * 100) : 100) + "%";
+  track.append(fill);
+  const left = Math.max(0, goal - done);
+  const mins = Math.max(1, Math.round(left * 1.5 + dueCards().length * 0.25));
+  const info = el("div", "goal-info", goal && done >= goal ? t("goalDone") + " · " + t("goalProgress", done, goal) : t("goalProgress", done, goal) + " · " + t("goalMinutes", mins));
+  box.append(head, chips, track, info);
 }
 
 /* ---------- Wortliste ---------- */
@@ -178,7 +217,7 @@ function filteredWords() {
     if (f === "custom" && !w.custom) return false;
     if (["new", "learning", "known"].includes(f) && wordStatus(w.id) !== f) return false;
     if (!q) return true;
-    return [w.cz, w.de, w.en].some((s) => s && s.toLowerCase().includes(q));
+    return [w.tg, w.de, w.en, w.cs].some((s) => s && s.toLowerCase().includes(q));
   });
 }
 
@@ -193,7 +232,7 @@ function renderList(reset) {
     const st = wordStatus(w.id);
     tr.append(
       el("td", "rank", w.custom ? "★" : String(w.rank)),
-      el("td", "cz", w.cz),
+      el("td", "cz", w.tg),
       el("td", null, nativeOf(w)),
       el("td", null, t("typeNames")[w.type] || ""),
     );
@@ -203,7 +242,7 @@ function renderList(reset) {
     const act = el("td", "actions");
     const sp = el("button", "icon", "🔊");
     sp.title = "Anhören";
-    sp.addEventListener("click", () => speak(w.cz));
+    sp.addEventListener("click", () => speak(w.tg));
     act.append(sp);
     if (w.custom) {
       const del = el("button", "icon", "🗑");
@@ -223,16 +262,11 @@ function addCustom(e) {
   const f = e.target;
   const cz = f.cz.value.trim();
   if (!cz) return;
-  STATE.custom.push({
-    id: "c" + Date.now(),
-    rank: null,
-    cz,
-    de: STATE.settings.lang === "de" ? f.native.value.trim() : "",
-    en: STATE.settings.lang === "en" ? f.native.value.trim() : "",
-    type: f.type.value,
-    custom: true,
-    u: Date.now(),
-  });
+  const lang = STATE.settings.lang;
+  const item = { id: "c" + Date.now(), rank: null, course: courseId(), tg: cz, type: f.type.value, custom: true, u: Date.now() };
+  if (courseId() === "cz") item.cz = cz;
+  item[lang] = f.native.value.trim();
+  STATE.custom.push(item);
   saveState();
   f.reset();
   toast(t("added"));
@@ -310,7 +344,36 @@ function syncControls() {
   $("#directionSelect").disabled = STATE.settings.listening;
   $("#newPerDay").value = STATE.settings.newPerDay;
   $("#autoSpeak").checked = STATE.settings.autoSpeak;
-  $$(".lang-switch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === STATE.settings.lang));
+  $("#courseSelect").value = courseId();
+  $("#displayName").value = STATE.settings.displayName || "";
+  renderLangSwitch();
+}
+
+// Sprachschalter: im Tschechisch-Kurs DE/EN, im Deutsch-Kurs CS/EN
+function renderLangSwitch() {
+  const box = $(".lang-switch");
+  box.replaceChildren();
+  course().natives.forEach((l) => {
+    const b = el("button", l === STATE.settings.lang ? "active" : null, l.toUpperCase());
+    b.dataset.lang = l;
+    b.addEventListener("click", () => setLang(l));
+    box.append(b);
+  });
+  $(".brand-name").textContent = course().brand;
+  $(".flag").className = "flag flag-" + courseId();
+  document.title = courseId() === "de" ? "Deutsch – učíme se německy" : "Čeština – Tschechisch lernen";
+}
+
+function setCourse(id) {
+  if (!COURSES[id] || id === courseId()) return;
+  STATE.settings.course = id;
+  if (!course().natives.includes(STATE.settings.lang)) STATE.settings.lang = course().natives[0];
+  saveState();
+  loadVoices();
+  ex = null; sentPractice = null; current = null;
+  init();
+  rerenderActive();
+  checkDailySentence();
 }
 
 function init() {
@@ -327,16 +390,15 @@ function bindOnce() {
   if (bound) return;
   bound = true;
   $$("#tabs button").forEach((b) => b.addEventListener("click", () => showPage(b.dataset.page)));
-  $$(".lang-switch button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
   $("#showBtn").addEventListener("click", reveal);
   $("#card").addEventListener("click", (e) => { if (!e.target.closest("button")) reveal(); });
   $$("#rateRow button").forEach((b) => b.addEventListener("click", () => doRate(b.dataset.rate)));
-  $("#speakBtn").addEventListener("click", () => current && speak(current.word.cz));
-  $("#moreBtn").addEventListener("click", () => { STATE.daily.extraNew += 10; saveState(); renderLearn(); });
+  $("#speakBtn").addEventListener("click", () => current && speak(current.word.tg));
+  $("#moreBtn").addEventListener("click", () => { setDailyGoal(dailyGoal() + 10); renderLearn(); });
 
   $("#listenToggle").addEventListener("change", (e) => {
     STATE.settings.listening = e.target.checked; saveState(); syncControls();
-    if (current && !revealed) { current.front = chooseFront(); renderLearn(true); if (STATE.settings.listening) speak(current.word.cz); }
+    if (current && !revealed) { current.front = chooseFront(); renderLearn(true); if (STATE.settings.listening) speak(current.word.tg); }
   });
   $("#directionSelect").addEventListener("change", (e) => {
     STATE.settings.direction = e.target.value; saveState();
@@ -344,6 +406,8 @@ function bindOnce() {
   });
 
   $("#addForm").addEventListener("submit", addCustom);
+  $("#courseSelect").addEventListener("change", (e) => setCourse(e.target.value));
+  $("#displayName").addEventListener("change", (e) => { STATE.settings.displayName = e.target.value.trim().slice(0, 30); saveState(); });
   $("#search").addEventListener("input", () => renderList(true));
   $("#filter").addEventListener("change", () => renderList(true));
   $("#loadMore").addEventListener("click", () => renderList(false));
@@ -353,7 +417,7 @@ function bindOnce() {
   });
   $("#autoSpeak").addEventListener("change", (e) => { STATE.settings.autoSpeak = e.target.checked; saveState(); });
   $("#voiceSelect").addEventListener("change", (e) => { STATE.settings.voice = e.target.value; saveState(); renderVoiceNote(); });
-  $("#testVoice").addEventListener("click", () => speak("Dobrý den, jak se máš?"));
+  $("#testVoice").addEventListener("click", () => speak(course().testPhrase));
   $("#exportBtn").addEventListener("click", exportBackup);
   $("#importFile").addEventListener("change", (e) => e.target.files[0] && importBackup(e.target.files[0]));
   $("#resetBtn").addEventListener("click", resetProgress);
@@ -362,7 +426,7 @@ function bindOnce() {
   $("#syncBadge").addEventListener("click", () => showPage("settings"));
   $("#dailyClose").addEventListener("click", () => $("#dailyModal").classList.add("hidden"));
   $("#dailyModal").addEventListener("click", (e) => { if (e.target.id === "dailyModal") $("#dailyModal").classList.add("hidden"); });
-  $("#unlockBtn").addEventListener("click", () => { const n = unlockNextSentence(); saveState(); renderSentences(); if (n) speak(n.cz); });
+  $("#unlockBtn").addEventListener("click", () => { const n = unlockNextSentence(); saveState(); renderSentences(); if (n) speak(n.tg); });
   $("#sentPracticeBtn").addEventListener("click", startSentPractice);
   $("#videoLevel").addEventListener("change", renderVideos);
 
@@ -371,9 +435,11 @@ function bindOnce() {
     if (!$("#dailyModal").classList.contains("hidden")) return;
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
     if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); reveal(); }
-    else if (e.key.toLowerCase() === "p" && current) speak(current.word.cz);
+    else if (e.key.toLowerCase() === "p" && current) speak(current.word.tg);
     else if (revealed && ["1", "2", "3", "4"].includes(e.key)) doRate(["again", "hard", "good", "easy"][+e.key - 1]);
   });
+  // Vergleich: eigene Lernzeit live nachziehen
+  setInterval(() => { if ($("#page-progress").classList.contains("active")) renderCompare(); }, 30 * 1000);
   // Neuer Tag, während die Seite offen ist
   setInterval(() => { const d = STATE.daily.date; rollDay(); if (d !== STATE.daily.date) renderLearn(); }, 60 * 1000);
 }
@@ -389,6 +455,16 @@ window.onStateReplaced = function () {
 };
 
 bindOnce();
+// Link mit ?kurs=de öffnet direkt den Deutsch-Kurs (z. B. für die Partnerin), ?kurs=cz den Tschechisch-Kurs
+{
+  const k = new URLSearchParams(location.search).get("kurs");
+  if (k && COURSES[k] && k !== courseId()) {
+    STATE.settings.course = k;
+    STATE.settings.lang = COURSES[k].natives[0];
+    saveState();
+    loadVoices();
+  }
+}
 init();
 checkDailySentence();
 initSync();

@@ -7,7 +7,7 @@ function todayStr(d = new Date()) {
 
 function defaultState() {
   return {
-    settings: { lang: "de", newPerDay: 10, direction: "cz", listening: false, autoSpeak: true, voice: "" },
+    settings: { lang: "de", course: "cz", newPerDay: 10, direction: "cz", listening: false, autoSpeak: true, voice: "", displayName: "" },
     cards: {},          // id -> { reps, interval, ease, due, lapses, seen }
     custom: [],         // eigene Wörter
     daily: { date: todayStr(), newDone: 0, extraNew: 0, reviews: 0 },
@@ -15,7 +15,10 @@ function defaultState() {
     deleted: {},        // gelöschte eigene Wörter: id -> Zeitpunkt (für den Sync)
     settingsU: 0,       // Zeitpunkt der letzten Einstellungs-Änderung (für den Sync)
     resetAt: 0,         // Zeitpunkt des letzten Zurücksetzens (für den Sync)
-    sentences: { unlocked: [], known: {}, lastDay: "" },
+    sentences: { unlocked: [], known: {}, lastDay: "" },   // Kurs Tschechisch
+    sentencesDe: { unlocked: [], known: {}, lastDay: "" }, // Kurs Deutsch
+    time: {},           // Lernzeit pro Tag und Gerät in Sekunden: { "2026-12-22": { gerät: 640 } }
+    struggle: { date: "", n: {} }, // heutige Schwierigkeiten pro Wort
   };
 }
 
@@ -30,6 +33,9 @@ function loadState() {
       settings: { ...d.settings, ...(s.settings || {}) },
       daily: { ...d.daily, ...(s.daily || {}) },
       sentences: { ...d.sentences, ...(s.sentences || {}) },
+      sentencesDe: { ...d.sentencesDe, ...(s.sentencesDe || {}) },
+      time: s.time || {},
+      struggle: s.struggle || d.struggle,
     };
   } catch (e) {
     console.error(e);
@@ -79,13 +85,41 @@ function mergeStates(a, b) {
       extraNew: Math.max(da.extraNew || 0, db.extraNew || 0),
       reviews: Math.max(da.reviews || 0, db.reviews || 0),
     };
+    const g = (db.goalU || 0) > (da.goalU || 0) ? db : da;
+    if (typeof g.goal === "number") { daily.goal = g.goal; daily.goalU = g.goalU || 0; }
   } else daily = (da.date || "") > (db.date || "") ? da : db;
   const activeDays = Array.from(new Set((a.activeDays || []).concat(b.activeDays || [])))
     .filter((d) => resetAt === 0 || new Date(d + "T23:59:59").getTime() >= resetAt)
     .sort().slice(-400);
   const newer = (b.settingsU || 0) > (a.settingsU || 0) ? b : a;
   const settings = { ...a.settings, ...newer.settings, voice: a.settings.voice }; // a = dieses Gerät
-  const sa = a.sentences || {}, sb = b.sentences || {};
+  const sentences = mergeSentences(a.sentences, b.sentences);
+  const sentencesDe = mergeSentences(a.sentencesDe, b.sentencesDe);
+  const time = { ...(a.time || {}) };
+  for (const [d, devs] of Object.entries(b.time || {})) {
+    const cur = { ...(time[d] || {}) };
+    for (const [dev, sec] of Object.entries(devs || {})) cur[dev] = Math.max(cur[dev] || 0, sec);
+    time[d] = cur;
+  }
+  const keepDays = Object.keys(time).sort().slice(-60);
+  for (const d of Object.keys(time)) if (!keepDays.includes(d)) delete time[d];
+  let struggle;
+  const ga = a.struggle || {}, gb = b.struggle || {};
+  if (ga.date === gb.date) {
+    const n = { ...(ga.n || {}) };
+    for (const [id, c] of Object.entries(gb.n || {})) n[id] = Math.max(n[id] || 0, c);
+    struggle = { date: ga.date || "", n };
+  } else struggle = (ga.date || "") > (gb.date || "") ? ga : gb;
+  return {
+    ...defaultState(),
+    settings, cards, daily, activeDays, deleted, resetAt, sentences, sentencesDe, time, struggle,
+    custom: Object.values(customMap).sort((x, y) => (x.u || 0) - (y.u || 0)),
+    settingsU: Math.max(a.settingsU || 0, b.settingsU || 0),
+  };
+}
+
+function mergeSentences(sa = {}, sb = {}) {
+  sa = sa || {}; sb = sb || {};
   const unlocked = [];
   for (const id of (sa.unlocked || []).concat(sb.unlocked || [])) if (!unlocked.includes(id)) unlocked.push(id);
   unlocked.sort((x, y) => parseInt(x.slice(1), 10) - parseInt(y.slice(1), 10));
@@ -95,13 +129,36 @@ function mergeStates(a, b) {
   const unknownAt = { ...(sa.unknownAt || {}) };
   for (const [id, ts] of Object.entries(sb.unknownAt || {})) unknownAt[id] = Math.max(unknownAt[id] || 0, ts);
   for (const [id, ts] of Object.entries(unknownAt)) if (known[id] && known[id] <= ts) delete known[id];
-  const sentences = { unlocked, known, unknownAt, lastDay: (sa.lastDay || "") > (sb.lastDay || "") ? sa.lastDay : (sb.lastDay || "") };
-  return {
-    ...defaultState(),
-    settings, cards, daily, activeDays, deleted, resetAt, sentences,
-    custom: Object.values(customMap).sort((x, y) => (x.u || 0) - (y.u || 0)),
-    settingsU: Math.max(a.settingsU || 0, b.settingsU || 0),
-  };
+  return { unlocked, known, unknownAt, lastDay: (sa.lastDay || "") > (sb.lastDay || "") ? sa.lastDay : (sb.lastDay || "") };
+}
+
+// Lernzeit: zählt nur, solange die App sichtbar ist und in der letzten Minute benutzt wurde.
+let lastInteraction = Date.now();
+let pendingSeconds = 0;
+["pointerdown", "keydown", "touchstart", "scroll"].forEach((ev) => window.addEventListener(ev, () => { lastInteraction = Date.now(); }, { passive: true }));
+setInterval(() => {
+  if (document.visibilityState !== "visible" || Date.now() - lastInteraction > 60 * 1000) return;
+  pendingSeconds += 10;
+  if (pendingSeconds >= 60) flushTime();
+}, 10 * 1000);
+
+// Jedes Gerät zählt für sich, damit Handy + PC am selben Tag zusammengezählt werden.
+const DEVICE_ID = localStorage.getItem("cestina-device") || ("d" + Math.random().toString(36).slice(2, 10));
+localStorage.setItem("cestina-device", DEVICE_ID);
+
+function flushTime() {
+  if (!pendingSeconds) return;
+  const d = todayStr();
+  if (!STATE.time[d] || typeof STATE.time[d] !== "object") STATE.time[d] = {};
+  STATE.time[d][DEVICE_ID] = (STATE.time[d][DEVICE_ID] || 0) + pendingSeconds;
+  pendingSeconds = 0;
+  saveState();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushTime(); });
+
+function secondsToday() {
+  const devs = STATE.time[todayStr()] || {};
+  return Object.values(devs).reduce((a, b) => a + b, 0) + pendingSeconds;
 }
 
 function rollDay() {

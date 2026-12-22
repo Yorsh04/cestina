@@ -7,31 +7,30 @@
   <meta name="theme-color" content="#11457e">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Čeština<span class="flag" aria-hidden="true"></span></div>
+    <div class="brand"><span class="brand-name">Čeština</span><span class="flag flag-cz" aria-hidden="true"></span></div>
     <nav class="tabs" id="tabs">
       <button data-page="learn" class="active" data-i18n="navLearn">Lernen</button>
       <button data-page="practice" data-i18n="navPractice">Üben</button>
       <button data-page="sentences" data-i18n="navSentences">Sätze</button>
       <button data-page="videos" data-i18n="navVideos">Videos</button>
       <button data-page="grammar" data-i18n="navGrammar">Grammatik</button>
+      <button data-page="progress" data-i18n="navProgress">Fortschritt</button>
       <button data-page="words" data-i18n="navWords">Wörter</button>
       <button data-page="settings" data-i18n="navSettings">Einstellungen</button>
     </nav>
     <button class="sync-badge off" id="syncBadge" title="">☁︎</button>
-    <div class="lang-switch" role="group" aria-label="Sprache">
-      <button data-lang="de">DE</button>
-      <button data-lang="en">EN</button>
-    </div>
+    <div class="lang-switch" role="group" aria-label="Sprache / Jazyk"></div>
   </header>
 
   <main>
     <!-- LERNEN -->
     <section id="page-learn" class="page active">
       <div class="stats" id="stats"></div>
+      <div class="panel goal" id="goalBox"></div>
 
       <div class="mode-row">
         <label class="toggle">
@@ -132,6 +131,18 @@
       <div id="grammarBody"></div>
     </section>
 
+    <!-- FORTSCHRITT -->
+    <section id="page-progress" class="page viz-root">
+      <div class="panel">
+        <h2 data-i18n="boxTitle">Meine Karteifächer</h2>
+        <div id="boxChart"></div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="cmpTitle">Wer hat mehr gelernt?</h2>
+        <div id="compareBox"></div>
+      </div>
+    </section>
+
     <!-- WÖRTER -->
     <section id="page-words" class="page">
       <div class="panel">
@@ -171,6 +182,20 @@
 
     <!-- EINSTELLUNGEN -->
     <section id="page-settings" class="page">
+      <div class="panel">
+        <h2 data-i18n="courseTitle">Kurs</h2>
+        <label class="row">
+          <select id="courseSelect">
+            <option value="cz">🇨🇿 Tschechisch lernen (Deutsch / English)</option>
+            <option value="de">🇩🇪 Učit se německy (čeština / English)</option>
+          </select>
+        </label>
+        <label class="row">
+          <span data-i18n="displayName">Dein Name im Vergleich</span>
+          <input id="displayName" maxlength="30" placeholder="z. B. Yorsh" data-i18n-ph="displayNamePh">
+        </label>
+      </div>
+
       <div class="panel">
         <h2 data-i18n="setTitle">Lernen</h2>
         <label class="row">
@@ -218,18 +243,24 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
+  <div class="viz-tip hidden" id="vizTip" role="tooltip"></div>
 
-  <script src="js/words.js"></script>
-  <script src="js/sentences.js"></script>
-  <script src="js/videos.js"></script>
-  <script src="js/grammar.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/srs.js"></script>
-  <script src="js/speech.js"></script>
-  <script src="js/features.js"></script>
-  <script src="js/firebase-config.js"></script>
-  <script src="js/sync.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/words.js?v=5"></script>
+  <script src="js/words-de.js?v=5"></script>
+  <script src="js/sentences.js?v=5"></script>
+  <script src="js/videos.js?v=5"></script>
+  <script src="js/videos-de.js?v=5"></script>
+  <script src="js/grammar.js?v=5"></script>
+  <script src="js/grammar-de.js?v=5"></script>
+  <script src="js/course.js?v=5"></script>
+  <script src="js/i18n.js?v=5"></script>
+  <script src="js/storage.js?v=5"></script>
+  <script src="js/srs.js?v=5"></script>
+  <script src="js/speech.js?v=5"></script>
+  <script src="js/features.js?v=5"></script>
+  <script src="js/progress.js?v=5"></script>
+  <script src="js/firebase-config.js?v=5"></script>
+  <script src="js/sync.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

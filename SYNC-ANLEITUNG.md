@@ -42,11 +42,18 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+    match /stats/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
   }
 }
 ```
 
-Damit kann jede angemeldete Person nur ihre eigenen Daten lesen und schreiben.
+Damit kann jede angemeldete Person nur ihre eigenen Lerndaten lesen und schreiben.
+Die kleine Sammlung `stats` (Name, Anzahl gelernter Wörter, Lernzeit heute, Streak, schwierigstes Wort)
+dürfen alle Angemeldeten lesen, damit die Seite „Fortschritt“ den Vergleich zeigen kann.
+Schreiben darf jede Person nur ihren eigenen Eintrag.
 
 ## Teil 3: Zugangsdaten eintragen
 

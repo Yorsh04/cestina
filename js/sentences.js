@@ -129,3 +129,18 @@ const SENTENCES = SENTENCES_RAW.split("\n").map((line, i) => {
   const [cz, de, en] = line.split("|");
   return { id: "s" + (i + 1), cz, de, en };
 });
+
+// Dieselben Sätze für den Kurs „Deutsch lernen“ (Ziel: Deutsch, Übersetzung: Tschechisch/Englisch).
+// Ein paar Sätze passen wir an, damit sie aus Sicht einer Tschechin stimmen.
+const SENTENCES_DE_FIX = {
+  s8: ["Ich komme aus Tschechien.", "Jsem z Česka.", "I'm from Czechia."],
+  s10: ["Ich spreche nur ein bisschen Deutsch.", "Mluvím jen trochu německy.", "I only speak a little German."],
+  s15: ["Wie sagt man „děkuju“ auf Deutsch?", "Jak se řekne německy „děkuju“?", "How do you say \"thank you\" in German?"],
+  s51: ["Ich lerne Deutsch.", "Učím se německy.", "I'm learning German."],
+  s52: ["Deutsch ist schwer, aber schön.", "Němčina je těžká, ale krásná.", "German is difficult but beautiful."],
+};
+const SENTENCES_DE = SENTENCES.map((s) => {
+  const f = SENTENCES_DE_FIX[s.id];
+  return f ? { id: "d" + s.id.slice(1), tg: f[0], cs: f[1], en: f[2] } : { id: "d" + s.id.slice(1), tg: s.de, cs: s.cz, en: s.en };
+});
+SENTENCES.forEach((s) => { s.tg = s.cz; });

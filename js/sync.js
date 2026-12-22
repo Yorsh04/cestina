@@ -45,7 +45,9 @@ async function initSync() {
     authMod.onAuthStateChanged(auth, (user) => {
       SYNC.user = user;
       if (SYNC.unsub) { SYNC.unsub(); SYNC.unsub = null; }
+      stopCompare(); CMP.people = null; SYNC.statsSent = false;
       if (user) startListening(); else setSyncStatus("signedout");
+      if (document.getElementById("page-progress").classList.contains("active")) renderProgress();
     });
     authMod.getRedirectResult(auth).catch(() => {});
   } catch (e) {
@@ -83,6 +85,7 @@ function startListening() {
       schedulePush(0);
     } else {
       setSyncStatus("ok");
+      if (!SYNC.statsSent) { SYNC.statsSent = true; publishStats(); }
     }
   }, (err) => {
     console.error("Sync-Fehler", err);
@@ -108,6 +111,7 @@ async function push() {
   try {
     await fsMod.setDoc(userDoc(), { json: JSON.stringify(STATE), updated: fsMod.serverTimestamp() });
     setSyncStatus("ok");
+    publishStats();
   } catch (e) {
     console.error("Hochladen fehlgeschlagen", e);
     setSyncStatus(navigator.onLine ? "error" : "offline");

@@ -3,7 +3,8 @@ let czVoices = [];
 
 function loadVoices() {
   const all = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-  czVoices = all.filter((v) => v.lang && v.lang.toLowerCase().startsWith("cs"));
+  const pre = (typeof course === "function" && window.STATE) ? course().voicePrefix : "cs";
+  czVoices = all.filter((v) => v.lang && v.lang.toLowerCase().startsWith(pre));
   // Natürliche Online-Stimmen (Edge) bevorzugen
   czVoices.sort((a, b) => (/natural|online/i.test(b.name) ? 1 : 0) - (/natural|online/i.test(a.name) ? 1 : 0));
   if (typeof onVoicesChanged === "function") onVoicesChanged();
@@ -22,7 +23,7 @@ function speak(text, rate = 0.9) {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "cs-CZ";
+  u.lang = course().speechLang;
   u.rate = rate;
   const v = pickVoice();
   if (v) u.voice = v;

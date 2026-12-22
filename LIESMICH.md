@@ -22,6 +22,19 @@ Am besten in **Microsoft Edge** öffnen: Dort sind tschechische Stimmen für die
 - **Grammatik**: Spickzettel zu Aussprache, Fällen, Verben, Zeiten und häufigen Verwechslungen.
 - **Aussprache prüfen** (🎤): nur in Chrome/Edge und nur über die Webadresse, nicht als lokale Datei.
 
+## Zwei Kurse: Tschechisch lernen und Deutsch lernen
+- In **Einstellungen → Kurs** wählst du zwischen „Tschechisch lernen“ (Oberfläche Deutsch/Englisch)
+  und „Učit se německy“ (Deutsch lernen, Oberfläche Tschechisch/Englisch).
+- Der Link mit `?kurs=de` am Ende öffnet direkt den Deutsch-Kurs, z. B. `https://DEIN-NAME.github.io/REPO/?kurs=de`.
+- Deutsch-Kurs: 1000 häufigste deutsche Wörter (Quelle: onewholearns.com, Tschechisch ergänzt), dieselben Alltagssätze,
+  Grammatik-Spickzettel auf Tschechisch/Englisch und leichte deutsche Videos.
+
+## Fortschritt und Vergleich
+- **Tagesziel** auf der Lernseite: Zahl der neuen Wörter für heute per Knopf oder −/+ wählen.
+- **Fortschritt**: Balkendiagramm, wie viele Wörter in welchem Karteifach liegen.
+- **Vergleich** (nur mit Google-Anmeldung): gelernte Wörter, Lernzeit heute, Streak und das schwierigste Wort des Tages
+  von allen, die sich in der App angemeldet haben. Braucht die erweiterten Firestore-Regeln aus `SYNC-ANLEITUNG.md`.
+
 ## Sync zwischen Handy und PC
 Siehe `SYNC-ANLEITUNG.md`. Ohne Sync bleibt der Fortschritt im jeweiligen Browser.
 
@@ -33,4 +46,7 @@ Siehe `SYNC-ANLEITUNG.md`. Ohne Sync bleibt der Fortschritt im jeweiligen Browse
 - `js/firebase-config.js` – Firebase-Zugangsdaten
 - `js/features.js` – Üben, Sätze, Videos, Grammatik, Aussprache-Check
 - `js/sentences.js`, `js/videos.js`, `js/grammar.js` – Inhalte
+- `js/words-de.js`, `js/videos-de.js`, `js/grammar-de.js` – Inhalte für den Deutsch-Kurs
+- `js/course.js` – Kurswahl
+- `js/progress.js` – Karteifächer-Diagramm und Vergleich
 - `js/app.js` – Oberfläche
