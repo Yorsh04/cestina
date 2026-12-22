@@ -19,6 +19,7 @@ function defaultState() {
     sentencesDe: { unlocked: [], known: {}, lastDay: "" }, // Kurs Deutsch
     time: {},           // Lernzeit pro Tag und Gerät in Sekunden: { "2026-12-22": { gerät: 640 } }
     struggle: { date: "", n: {} }, // heutige Schwierigkeiten pro Wort
+    gifted: {},         // Geschenk-Wörter vom Partner: id -> Datum (werden zuerst gelernt)
   };
 }
 
@@ -36,6 +37,7 @@ function loadState() {
       sentencesDe: { ...d.sentencesDe, ...(s.sentencesDe || {}) },
       time: s.time || {},
       struggle: s.struggle || d.struggle,
+      gifted: s.gifted || {},
     };
   } catch (e) {
     console.error(e);
@@ -113,6 +115,7 @@ function mergeStates(a, b) {
   return {
     ...defaultState(),
     settings, cards, daily, activeDays, deleted, resetAt, sentences, sentencesDe, time, struggle,
+    gifted: { ...(a.gifted || {}), ...(b.gifted || {}) },
     custom: Object.values(customMap).sort((x, y) => (x.u || 0) - (y.u || 0)),
     settingsU: Math.max(a.settingsU || 0, b.settingsU || 0),
   };

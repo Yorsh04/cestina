@@ -131,7 +131,10 @@ function newCardsAvailable() {
   const left = Math.max(0, dailyGoal() - STATE.daily.newDone);
   // Eigene Wörter zuerst, dann nach Häufigkeit
   const fresh = customWords().filter((w) => !cardState(w.id)).concat(course().words.filter((w) => !cardState(w.id)));
-  return fresh.slice(0, left);
+  const g = STATE.gifted || {};
+  // Geschenke vom Partner kommen zuerst und zählen nicht gegen das Tagesziel
+  const gifts = fresh.filter((w) => g[w.id]);
+  return gifts.concat(fresh.filter((w) => !g[w.id]).slice(0, left));
 }
 
 // Lern-Lernkarten, die in den nächsten 20 Minuten fällig werden (z.B. nach "Nochmal")

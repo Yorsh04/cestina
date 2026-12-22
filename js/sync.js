@@ -3,6 +3,26 @@
 const FB_VERSION = "13.5.1";
 const SYNC = { status: "off", user: null, api: null, pushTimer: null, applying: false };
 
+// Nur im WLAN synchronisieren (Einstellung pro Gerät, Standard: an)
+const WIFI_KEY = "cestina-wifi-only";
+function wifiOnly() { return localStorage.getItem(WIFI_KEY) !== "0"; }
+function netType() { const c = navigator.connection; return c && c.type ? c.type : null; } // nur Android-Chrome kennt das
+function syncPaused() { return wifiOnly() && netType() === "cellular"; }
+
+function applyNetPolicy() {
+  if (!SYNC.user || !SYNC.api) return;
+  if (syncPaused()) {
+    if (SYNC.unsub) { SYNC.unsub(); SYNC.unsub = null; }
+    clearTimeout(SYNC.pushTimer);
+    if (typeof stopCompare === "function") stopCompare();
+    setSyncStatus("paused");
+  } else if (!SYNC.unsub) {
+    startListening();
+    if (typeof loadGifts === "function") setTimeout(loadGifts, 1500);
+  }
+}
+if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener("change", applyNetPolicy);
+
 function setSyncStatus(status) {
   SYNC.status = status;
   const badge = document.getElementById("syncBadge");
@@ -23,6 +43,15 @@ function renderSyncPanel() {
   else if (!location.protocol.startsWith("http")) text = t("syncNeedsWeb");
   else if (SYNC.user) text += " – " + (SYNC.user.email || "");
   st.textContent = text;
+  const wt = document.getElementById("wifiToggle");
+  if (wt) {
+    wt.checked = wifiOnly();
+    const mobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
+    const note = document.getElementById("wifiNote");
+    const unknown = wt.checked && mobile && !netType();
+    note.textContent = unknown ? t("wifiUnknown") : "";
+    note.classList.toggle("hidden", !unknown);
+  }
   document.getElementById("signInBtn").classList.toggle("hidden", !configured || !!SYNC.user || !SYNC.api);
   document.getElementById("signOutBtn").classList.toggle("hidden", !SYNC.user);
 }
@@ -47,9 +76,9 @@ async function initSync() {
       SYNC.user = user;
       if (SYNC.unsub) { SYNC.unsub(); SYNC.unsub = null; }
       stopCompare(); CMP.people = null; SYNC.statsSent = false;
-      if (user) startListening(); else setSyncStatus("signedout");
+      if (user) applyNetPolicy(); else setSyncStatus("signedout");
       renderPushPanel();
-      if (user) refreshPush();
+      if (user) { refreshPush(); setTimeout(loadGifts, 1500); }
       if (document.getElementById("page-progress").classList.contains("active")) renderProgress();
     });
     authMod.getRedirectResult(auth).catch(() => {});
@@ -102,14 +131,16 @@ function needsPush(remote) {
   return strip(mergeStates(STATE, remote)) !== strip(mergeStates(remote, remote));
 }
 
-function schedulePush(delay = 2000) {
+function schedulePush(delay = 60000) { // höchstens einmal pro Minute hochladen, beim Verlassen der App sofort
   if (!SYNC.user || !SYNC.api) return;
+  if (syncPaused()) { setSyncStatus("paused"); return; } // wird im WLAN nachgeholt
   clearTimeout(SYNC.pushTimer);
   setSyncStatus("syncing");
   SYNC.pushTimer = setTimeout(push, delay);
 }
 
 async function push() {
+  if (syncPaused()) { setSyncStatus("paused"); return; }
   const { fsMod } = SYNC.api;
   try {
     await fsMod.setDoc(userDoc(), { json: JSON.stringify(STATE), updated: fsMod.serverTimestamp() });
@@ -145,9 +176,9 @@ function signOut() {
   authMod.signOut(auth);
 }
 
-window.addEventListener("online", () => { if (SYNC.user) schedulePush(0); });
+window.addEventListener("online", () => { if (SYNC.user) { applyNetPolicy(); schedulePush(0); } });
 window.addEventListener("offline", () => { if (SYNC.user) setSyncStatus("offline"); });
 document.addEventListener("visibilitychange", () => {
   // Beim Verlassen der Seite (z. B. App wechseln am Handy) sofort hochladen
-  if (document.visibilityState === "hidden" && SYNC.pushTimer && SYNC.status === "syncing") { clearTimeout(SYNC.pushTimer); push(); }
+  if (document.visibilityState === "hidden" && SYNC.pushTimer && SYNC.status === "syncing" && !syncPaused()) { clearTimeout(SYNC.pushTimer); push(); }
 });

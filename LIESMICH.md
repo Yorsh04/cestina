@@ -59,3 +59,10 @@ Siehe `SYNC-ANLEITUNG.md`. Ohne Sync bleibt der Fortschritt im jeweiligen Browse
 ## Benachrichtigung (Satz des Tages um 11 Uhr)
 - Schalter in ⚙ → „Benachrichtigung“ (pro Gerät). Einrichtung siehe `PUSH-ANLEITUNG.md`.
 - Dateien: `sw.js`, `js/push.js`, `push/send-daily.mjs`, `.github/workflows/daily-push.yml`.
+
+## Offline und Sync nur im WLAN
+- Offline: `sw.js` speichert alle App-Dateien. Nach dem ersten Öffnen mit Internet läuft die App auch ohne Netz; Änderungen werden später synchronisiert.
+- ⚙ → Sync → „Nur im WLAN synchronisieren“ (pro Gerät, Standard an). Funktioniert auf Android (Chrome); iPhone und PC verraten dem Browser die Verbindungsart nicht, dort wird immer synchronisiert.
+
+## Für dich
+- Fünfter Bereich unten: Geschenke (Wort/Satz, optional mit Sprachaufnahme) an den Partner. Einrichtung: `FUER-DICH-ANLEITUNG.md`. Code: `js/gift.js`.

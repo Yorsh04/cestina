@@ -48,7 +48,7 @@ async function disablePush() {
 
 // Beim Start, nach Anmeldung und bei Kurs-/Sprachwechsel: Eintrag aktuell halten
 async function refreshPush() {
-  if (!pushOn() || !SYNC.user || !SYNC.api || !vapidKey()) return;
+  if (!pushOn() || !SYNC.user || !SYNC.api || !vapidKey() || syncPaused()) return;
   try {
     const old = localStorage.getItem(PUSH_KEY);
     const { m, messaging, reg } = await messagingApi();
@@ -76,7 +76,10 @@ function renderPushPanel(msgKey) {
   const problem = pushProblem();
   tg.checked = pushOn();
   tg.disabled = PUSH_BUSY || (!!problem && !tg.checked);
-  $("#pushNote").textContent = t(msgKey || problem || (tg.checked ? "pushOn" : "pushOff"));
+  // Nur bei Problemen einen Hinweis zeigen
+  const key = msgKey || (tg.checked ? null : problem);
+  $("#pushNote").textContent = key ? t(key) : "";
+  $("#pushNote").classList.toggle("hidden", !key);
 }
 
 async function onPushToggle(e) {

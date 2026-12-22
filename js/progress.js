@@ -113,7 +113,7 @@ function stopCompare() {
 }
 
 function startCompare() {
-  if (CMP.unsub || !SYNC.user || !SYNC.api) return;
+  if (CMP.unsub || !SYNC.user || !SYNC.api || syncPaused()) return;
   const { fsMod, db } = SYNC.api;
   CMP.unsub = fsMod.onSnapshot(fsMod.collection(db, "stats"), (snap) => {
     CMP.error = null;
@@ -128,7 +128,7 @@ function startCompare() {
 
 // Eigene Zahlen in die gemeinsame Sammlung schreiben (wird beim Sync mit hochgeladen).
 async function publishStats() {
-  if (!SYNC.user || !SYNC.api) return;
+  if (!SYNC.user || !SYNC.api || syncPaused()) return;
   const { fsMod, db } = SYNC.api;
   try {
     await fsMod.setDoc(fsMod.doc(db, "stats", SYNC.user.uid), { name: myName(), ...myStats(), updated: fsMod.serverTimestamp() });
@@ -150,7 +150,8 @@ function renderCompare() {
   const box = $("#compareBox");
   box.replaceChildren();
   if (!SYNC.user) { box.append(el("p", "note", t("cmpSignIn"))); return; }
-  if (CMP.error === "rules") { box.append(el("p", "note warn", t("cmpRules"))); }
+  if (syncPaused()) { box.append(el("p", "note", t("cmpPaused"))); }
+  else if (CMP.error === "rules") { box.append(el("p", "note warn", t("cmpRules"))); }
   else if (CMP.error) { box.append(el("p", "note", t("cmpOffline"))); }
 
   // Eigene Werte immer live, die anderen aus Firestore

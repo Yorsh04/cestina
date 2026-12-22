@@ -1,6 +1,78 @@
-// Service Worker: zeigt den Satz des Tages als Benachrichtigung (Android und iPhone).
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+// Service Worker: Offline-Modus und Satz des Tages als Benachrichtigung (Android und iPhone).
+// Online wird immer die neueste Version geladen und gespeichert, offline die gespeicherte benutzt.
+const CACHE = "cestina-offline-v2";
+const CORE = [
+  "./",
+  "index.html",
+  "css/style.css",
+  "manifest.json",
+  "icon.svg",
+  "icon-192.png",
+  "icon-512.png",
+  "js/words.js",
+  "js/words-de.js",
+  "js/sentences.js",
+  "js/stories.js",
+  "js/videos.js",
+  "js/videos-de.js",
+  "js/grammar.js",
+  "js/grammar-de.js",
+  "js/course.js",
+  "js/i18n.js",
+  "js/storage.js",
+  "js/srs.js",
+  "js/speech.js",
+  "js/features.js",
+  "js/read.js",
+  "js/progress.js",
+  "js/firebase-config.js",
+  "js/sync.js",
+  "js/push.js",
+  "js/gift.js",
+  "js/app.js",
+];
+const CDN = ["https://www.gstatic.com/firebasejs/", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))));
+  self.skipWaiting();
+});
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== CACHE && k.startsWith("cestina-offline")) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin) e.respondWith(networkFirst(req));
+  else if (CDN.some((c) => req.url.startsWith(c))) e.respondWith(cacheFirst(req));
+  // Alles andere (Anmeldung, Datenbank) geht normal ins Netz
+});
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (err) {
+    const hit = await cache.match(req) || await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    if (req.mode === "navigate") return (await cache.match("index.html", { ignoreSearch: true })) || Response.error();
+    throw err;
+  }
+}
+
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone());
+  return res;
+}
 
 self.addEventListener("push", (event) => {
   let p = {};

@@ -49,10 +49,25 @@ const TITLES = {
   de: { cs: "Věta dne 🇩🇪", en: "German sentence of the day 🇩🇪" },
 };
 
+// „Für dich“: Sprachaufnahmen ohne ♥ nach 30 Tagen löschen (Text bleibt)
+async function cleanupGiftAudio(db) {
+  const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
+  const old = await db.collection("gifts").where("audioAt", "<", cutoff).get();
+  let n = 0;
+  for (const d of old.docs) {
+    const g = d.data();
+    if (g.heart || !g.audio) continue;
+    await d.ref.update({ audio: null, audioAt: null, audioGone: true });
+    n++;
+  }
+  console.log(`Aufnahmen entfernt: ${n}`);
+}
+
 async function main() {
   if (!rightSlot()) { console.log("Nicht der passende Zeitplan für 11 Uhr – nichts zu tun."); return; }
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   const db = admin.firestore();
+  try { await cleanupGiftAudio(db); } catch (e) { console.warn("Aufräumen fehlgeschlagen", e.message); }
   const S = loadSentences();
   const today = berlin().date;
   const devices = await db.collection("push").get();

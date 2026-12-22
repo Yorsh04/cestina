@@ -471,3 +471,49 @@ button.danger { background: none; color: var(--again); border: 1px solid var(--a
 .subnav button.active { background: var(--accent); color: var(--on-accent, #fff); }
 .word-pop { bottom: calc(84px + env(safe-area-inset-bottom)); }
 .modal.sheet { z-index: 30; }
+
+/* ---------- Für dich ---------- */
+.bn-ic { position: relative; }
+.bn-dot { position: absolute; top: 2px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--again); border: 2px solid var(--surface); }
+.bottom-nav button { font-size: 11px; }
+.gift-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.gift-head h2 { margin: 0 0 6px; }
+.gift-label { font-size: 13px; color: var(--muted); font-weight: 700; margin: 14px 0 6px; }
+.gift-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.gift-input { width: 100%; box-sizing: border-box; font-size: 17px; font-weight: 700; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+.gift-input:focus { outline: none; border-color: var(--accent); }
+.gift-hint { font-size: 13px; margin-top: 6px; color: var(--muted); min-height: 1em; }
+.gift-hint.ok { color: var(--good); }
+.gift-hint.exists { color: var(--hard); }
+.gift-rec { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 10px 12px; margin: 16px 0; }
+.gift-rec-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--again-soft); color: var(--again); font-size: 18px; cursor: pointer; flex: none; }
+.gift-rec-btn.live { animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+.gift-rec-txt { flex: 1; }
+.gift-send { flex: 1; }
+.gift-banner { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; font: inherit; color: var(--ink); cursor: pointer; border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; background: linear-gradient(135deg, var(--accent-soft), var(--hard-soft)); }
+.gift-banner > div { flex: 1; }
+.gift-emoji { font-size: 32px; }
+.gift-open-lbl { color: var(--accent); font-weight: 800; }
+.gift-card { text-align: center; padding: 8px 4px; }
+.gift-card.compact { background: var(--bg); border-radius: 18px; padding: 14px; margin: 10px 0; }
+.gift-card-lbl { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+.gift-card-tg { font-size: 30px; font-weight: 800; color: var(--accent); margin: 14px 0 4px; line-height: 1.2; }
+.gift-card.compact .gift-card-tg { font-size: 22px; }
+.gift-card-tr { font-size: 17px; color: var(--muted); margin-bottom: 14px; }
+.gift-card-acts { display: flex; gap: 10px; justify-content: center; align-items: center; }
+.gift-voice { border: 0; border-radius: 999px; padding: 10px 16px; background: var(--again-soft); color: var(--again); font-weight: 800; cursor: pointer; }
+.gift-modal { border-top: 6px solid var(--accent); }
+.gift-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.gift-row-date { width: 48px; text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; flex: none; }
+.gift-row-mid { flex: 1; min-width: 0; }
+.gift-row-kind { font-size: 11px; font-weight: 800; color: var(--good); }
+.gift-row-kind.sentence { color: var(--accent); }
+.gift-row-act { display: flex; gap: 4px; align-items: center; }
+.gift-play, .gift-heart { color: var(--again); }
+.gift-heart.on { font-weight: 800; }
+.gift-gone { font-size: 11px; color: var(--muted); text-align: right; max-width: 70px; }
+.gift-thanks { font-size: 12px; color: var(--again); margin-top: 2px; }
+.gift-keep { margin-top: 14px; }
+.gift-people { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.badge.gift { background: var(--hard-soft); }

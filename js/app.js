@@ -31,6 +31,7 @@ function toast(msg) {
 const SECTIONS = [
   { id: "learn", pages: [["learn", "subCards"], ["practice", "navPractice"]] },
   { id: "read", pages: [["read", "subStories"], ["sentences", "navSentences"]] },
+  { id: "gift", pages: [["giftSend", "giftNavSend"], ["giftGet", "giftNavGet"], ["giftArchive", "giftNavArchive"]] },
   { id: "explore", pages: [["videos", "navVideos"], ["grammar", "navGrammar"], ["words", "navWords"]] },
   { id: "progress", pages: [["progress", "navProgress"]] },
 ];
@@ -63,6 +64,7 @@ function showPage(name) {
   if (name === "practice") renderPractice();
   if (name === "sentences") renderSentences();
   if (name === "read") renderRead();
+  if (name.startsWith("gift")) renderGiftPage(name);
   if (name !== "read") hideWordPop();
   if (name === "videos") renderVideos();
   if (name === "grammar") renderGrammar();
@@ -161,6 +163,7 @@ function renderLearn(keepCard) {
   meta.replaceChildren();
   const isNew = !cardState(w.id);
   if (isNew) meta.append(el("span", "badge new", t("newCard")));
+  if (STATE.gifted && STATE.gifted[w.id]) meta.append(el("span", "badge gift", "🎁"));
   if (w.custom) meta.append(el("span", "badge", t("custom")));
   const tn = t("typeNames")[w.type];
   if (tn) meta.append(el("span", "badge", tn));
@@ -453,6 +456,13 @@ function bindOnce() {
   }));
   renderSubNav();
   $("#pushToggle").addEventListener("change", onPushToggle);
+  $("#giftModal").addEventListener("click", (e) => { if (e.target.id === "giftModal") e.target.classList.add("hidden"); });
+  $("#wifiToggle").addEventListener("change", (e) => {
+    localStorage.setItem(WIFI_KEY, e.target.checked ? "1" : "0");
+    applyNetPolicy();
+    if (!syncPaused() && SYNC.user) schedulePush(0);
+    renderSyncPanel();
+  });
   $("#showBtn").addEventListener("click", reveal);
   $("#card").addEventListener("click", (e) => { if (!e.target.closest("button")) reveal(); });
   $$("#rateRow button").forEach((b) => b.addEventListener("click", () => doRate(b.dataset.rate)));
@@ -530,3 +540,8 @@ bindOnce();
 init();
 checkDailySentence();
 initSync();
+
+// Offline-Modus: App-Dateien auf dem Gerät speichern
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Service Worker", e)));
+}
